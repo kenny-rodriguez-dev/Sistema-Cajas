@@ -24,11 +24,8 @@ export default function CajasPage() {
     const [cajas, setCajas] = useState<Caja[]>([]);
     const [cajeros, setCajeros] = useState<Usuario[]>([]);
 
+    // Cajero elegido en cada caja, según el id de la caja.
     const [seleccion, setSeleccion] = useState<Record<number, number | ''>>({});
-    // Hay UN desplegable por caja, así que guardo la elección de cada
-    // uno por separado, indexada por el id de la caja:
-    //   { 1: 4, 2: '' }  ->  en la caja 1 eligió al usuario 4,
-    //                        en la caja 2 no eligió nada
 
     const [mensaje, setMensaje] = useState<string | null>(null);
     const [error, setError] = useState<string | null>(null);
@@ -41,8 +38,6 @@ export default function CajasPage() {
                 apiFetch('/api/cajas'),
                 apiFetch('/api/usuarios'),
             ]);
-            // Reutilizo el endpoint de usuarios que ya existe: el gestor
-            // tiene permiso para leerlo. No hizo falta crear uno nuevo.
 
             if (rCajas.status === 403) {
                 setError('Solo un gestor puede asignar cajas');
@@ -53,9 +48,8 @@ export default function CajasPage() {
 
             if (rUsuarios.ok) {
                 const todos: Usuario[] = await rUsuarios.json();
+                // Solo cajeros activos y aprobados.
                 setCajeros(todos.filter((u) => u.rol === 'Cajero' && u.activo && u.aprobado));
-                // Solo cajeros activos y aprobados. Asignar a uno inactivo o
-                // pendiente sería darle una caja a quien no puede entrar.
             }
         } catch {
             setError('No se pudo conectar con el servidor');
@@ -99,9 +93,8 @@ export default function CajasPage() {
     }
 
     function quitar(cajaId: number, cajero: CajeroAsignado) {
+        // Pido confirmación porque el cajero se queda sin esa caja.
         if (!window.confirm(`¿Quitar a ${cajero.username} de esta caja?`)) return;
-        // Confirmación antes de una acción que quita permisos. Un clic
-        // por error dejaría a un cajero sin poder trabajar.
         ejecutar(`/api/cajas/${cajaId}/asignaciones/${cajero.id}`, 'DELETE');
     }
 
@@ -120,10 +113,9 @@ export default function CajasPage() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {cajas.map((caja) => {
                     const idsAsignados = new Set(caja.cajerosAsignados.map((c) => c.id));
+                    // En la lista solo salen los cajeros que no están en esta caja.
                     const disponibles = cajeros.filter((c) => !idsAsignados.has(c.id));
                     const llena = caja.cajerosAsignados.length >= 2;
-                    // Un Set para buscar rápido si un id ya está asignado.
-                    // En el desplegable solo aparecen los que NO están en esta caja.
 
                     return (
                         <div key={caja.id} className="bg-white border rounded-lg p-5">
@@ -163,6 +155,7 @@ export default function CajasPage() {
                                 ))}
                             </div>
 
+                            {/* Con dos cajeros ya no se muestra el formulario. */}
                             {llena ? (
                                 <p className="text-xs text-gray-500 text-center py-2">
                                     Caja completa. Quita a un cajero para asignar otro.
@@ -193,8 +186,6 @@ export default function CajasPage() {
                                     </button>
                                 </div>
                             )}
-                            {/* El formulario desaparece con la caja llena. Es comodidad:
-                  el backend igual rechaza la tercera asignación con 409. */}
                         </div>
                     );
                 })}

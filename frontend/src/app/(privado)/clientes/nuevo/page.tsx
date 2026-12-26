@@ -84,11 +84,9 @@ export default function NuevoClientePage() {
             });
 
             if (respuesta.status === 403) {
+                // Si el rol no tiene permiso, muestra el mensaje.
                 setMensajeError('Tu rol no tiene permiso para registrar clientes');
                 return;
-                // NUEVO. Antes este caso no existía porque no había roles.
-                // Ahora un admin que llegue aquí a la fuerza ve este mensaje,
-                // no una pantalla rota.
             }
 
             if (respuesta.status === 400) {

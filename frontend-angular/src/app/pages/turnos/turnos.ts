@@ -24,13 +24,12 @@ export class Turnos {
   generando = signal(false);
 
   formulario = this.fb.nonNullable.group({
+    // 0 significa que todavía no se elige nada.
     cajaId: [0, [Validators.required, Validators.min(1)]],
     tipoAtencionId: [0, [Validators.required, Validators.min(1)]],
-    // Arrancan en 0 = "nada elegido". El min(1) lo rechaza,
-    // igual que el [Range(1, int.MaxValue)] del DTO de C#.
   });
 
-  // Traduzco los códigos de tres letras a algo legible.
+  // Nombre de cada estado.
   private etiquetas: Record<string, { texto: string; clase: string }> = {
     PEN: { texto: 'Pendiente', clase: 'bg-amber-100 text-amber-800' },
     ATE: { texto: 'Atendido', clase: 'bg-green-100 text-green-800' },
@@ -42,25 +41,12 @@ export class Turnos {
   }
 
   constructor() {
+    // Pide las tres listas al mismo tiempo.
     forkJoin({
       cajas: this.servicio.listarCajas(),
       tipos: this.servicio.listarTipos(),
       turnos: this.servicio.listarDelDia(),
     }).subscribe({
-      // ═══ forkJoin ES EL Promise.all DE RxJS ═══
-      //
-      // Lanza las tres peticiones A LA VEZ y espera a que las tres
-      // terminen. Tres viajes en paralelo tardan lo que el más lento,
-      // no la suma de los tres.
-      //
-      // Al pasarle un OBJETO, el resultado llega como un objeto con
-      // las mismas claves. Eso es más legible que un array donde
-      // tendrías que acordarte de qué posición es cada cosa.
-      //
-      // Ojo con una trampa: si UNA de las tres falla, forkJoin falla
-      // entero y ninguna respuesta llega. Para peticiones que se
-      // necesitan todas, como aquí, eso es lo correcto.
-
       next: (r) => {
         this.cajas.set(r.cajas);
         this.tipos.set(r.tipos);
@@ -96,10 +82,8 @@ export class Turnos {
       next: (r) => {
         this.ultimoCodigo.set(r.codigo);
         this.generando.set(false);
+        // Recargo la lista para mostrar lo que está en la base.
         this.recargarTurnos();
-        // Recargo la lista en vez de agregar el turno a mano.
-        // Así lo que ves es siempre lo que dice la base, no una
-        // copia local que podría desincronizarse.
       },
       error: (e: HttpErrorResponse) => {
         this.generando.set(false);

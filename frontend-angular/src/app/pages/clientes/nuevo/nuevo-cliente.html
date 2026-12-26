@@ -10,7 +10,6 @@
 
     <form [formGroup]="formulario" (ngSubmit)="guardar()">
 
-        <!-- ─── NOMBRES ─── -->
         <div class="mb-4">
             <label class="block text-sm font-medium mb-1">Nombres</label>
             <input formControlName="nombres" class="w-full border rounded px-3 py-2 bg-white"
@@ -18,12 +17,8 @@
             @if (mensajeDe('nombres'); as m) {
             <p class="text-red-600 text-sm mt-1">{{ m }}</p>
             }
-            <!-- [class.border-red-500] = "aplica esta clase SI la expresión
-           es verdadera". El borde se pone rojo solo cuando hay error.
-           Es la forma de Angular de hacer clases condicionales. -->
         </div>
 
-        <!-- ─── APELLIDOS ─── -->
         <div class="mb-4">
             <label class="block text-sm font-medium mb-1">Apellidos</label>
             <input formControlName="apellidos" class="w-full border rounded px-3 py-2 bg-white"
@@ -33,21 +28,17 @@
             }
         </div>
 
-        <!-- ─── IDENTIFICACIÓN ─── -->
         <div class="mb-4">
             <label class="block text-sm font-medium mb-1">Identificación</label>
+            <!-- No uso type="number" porque quita el 0 del inicio. -->
             <input formControlName="identificacion" inputmode="numeric" class="w-full border rounded px-3 py-2 bg-white"
                 [class.border-red-500]="mensajeDe('identificacion')"
                 [class.border-gray-300]="!mensajeDe('identificacion')" />
             @if (mensajeDe('identificacion'); as m) {
             <p class="text-red-600 text-sm mt-1">{{ m }}</p>
             }
-            <!-- inputmode="numeric" muestra el teclado numérico en el celular.
-           Y NO uso type="number": ese tipo se come el cero inicial,
-           el mismo problema que tuviste con Excel. -->
         </div>
 
-        <!-- ─── CORREO ─── -->
         <div class="mb-4">
             <label class="block text-sm font-medium mb-1">Correo</label>
             <input formControlName="correo" type="email" class="w-full border rounded px-3 py-2 bg-white"
@@ -57,7 +48,6 @@
             }
         </div>
 
-        <!-- ─── TELÉFONO ─── -->
         <div class="mb-4">
             <label class="block text-sm font-medium mb-1">Teléfono</label>
             <input formControlName="telefono" inputmode="tel" class="w-full border rounded px-3 py-2 bg-white"
@@ -67,7 +57,6 @@
             }
         </div>
 
-        <!-- ─── DIRECCIÓN ─── -->
         <div class="mb-4">
             <label class="block text-sm font-medium mb-1">Dirección</label>
             <input formControlName="direccion" class="w-full border rounded px-3 py-2 bg-white"
@@ -77,7 +66,6 @@
             }
         </div>
 
-        <!-- ─── REFERENCIA ─── -->
         <div class="mb-6">
             <label class="block text-sm font-medium mb-1">Referencia de la dirección</label>
             <input formControlName="referenciaDireccion" class="w-full border rounded px-3 py-2 bg-white"
@@ -88,11 +76,10 @@
             }
         </div>
 
+        <!-- Evita crear el cliente dos veces con un doble clic. -->
         <button type="submit" [disabled]="enviando()" class="w-full bg-blue-600 text-white rounded py-2 font-medium
              disabled:bg-gray-400 disabled:cursor-not-allowed">
             {{ enviando() ? 'Guardando...' : 'Guardar cliente' }}
         </button>
-        <!-- Deshabilitado mientras envía: evita que un doble clic
-         cree el cliente dos veces. -->
     </form>
 </main>

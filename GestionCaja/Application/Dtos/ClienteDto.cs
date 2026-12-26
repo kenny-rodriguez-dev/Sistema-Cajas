@@ -11,8 +11,6 @@ public class ClienteDto
     public string Direccion { get; set; } = string.Empty;
     public string ReferenciaDireccion { get; set; } = string.Empty;
 
+    // La pantalla también muestra los inactivos, para poder reactivarlos.
     public bool Activo { get; set; }
-    // NUEVO. Antes no hacía falta porque solo se listaban los activos.
-    // Ahora la pantalla muestra también los inactivos para poder
-    // reactivarlos, así que necesita saber cuál es cuál.
 }

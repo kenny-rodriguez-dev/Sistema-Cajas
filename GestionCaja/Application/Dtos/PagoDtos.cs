@@ -2,6 +2,7 @@
 
 namespace Application.Dtos;
 
+// El monto no se recibe. Lo pone el servidor con el precio del servicio.
 public class RegistrarPagoDto
 {
     [Required]
@@ -11,16 +12,8 @@ public class RegistrarPagoDto
     [Required(ErrorMessage = "El periodo es obligatorio")]
     [RegularExpression(@"^\d{4}-(0[1-9]|1[0-2])$",
         ErrorMessage = "El periodo debe tener el formato AAAA-MM")]
+    // Formato AAAA-MM, con el mes entre 01 y 12.
     public string Periodo { get; set; } = string.Empty;
-    // Cómo se lee esa expresión:
-    //   \d{4}          cuatro dígitos: el año
-    //   -              el guion
-    //   (0[1-9]|1[0-2]) el mes: de 01 a 09, o de 10 a 12
-    // Así "2026-13" o "2026-00" quedan rechazados.
-
-    // ═══ LO QUE NO ESTÁ AQUÍ: EL MONTO ═══
-    // No existe el campo, así que es IMPOSIBLE que el navegador lo
-    // mande. El precio lo decide el servidor, no quien paga.
 }
 
 public class PagoDto

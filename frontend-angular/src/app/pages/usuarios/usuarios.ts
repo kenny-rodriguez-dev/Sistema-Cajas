@@ -3,9 +3,6 @@ import { DatePipe } from '@angular/common';
 import {
   AbstractControl, FormBuilder, FormGroup, ReactiveFormsModule, Validators,
 } from '@angular/forms';
-// Dos importaciones nuevas: AbstractControl y FormGroup.
-// Son los tipos "generales" que comparten todos los controles y
-// todos los formularios.
 import { HttpErrorResponse } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { UsuariosService } from '../../services/usuarios.service';
@@ -80,12 +77,8 @@ export class Usuarios {
     this.erroresCarga.set(null);
   }
 
+  // Sirve para el formulario de crear y el de editar.
   private textoError(control: AbstractControl | null, campo: string): string | null {
-    // ═══ AbstractControl: EL TIPO QUE COMPARTEN TODOS LOS CONTROLES ═══
-    // Un campo de cualquier formulario ES un AbstractControl.
-    // Pidiendo este tipo general, la función sirve para el formulario
-    // de crear y para el de editar, sin que TypeScript tenga que
-    // adivinar de cuál viene.
     if (!control || !control.touched || !control.errors) return null;
     const e = control.errors;
     if (e['servidor']) return e['servidor'];
@@ -106,15 +99,8 @@ export class Usuarios {
     return this.textoError(this.edicion.get(campo), campo);
   }
 
+  // Recibe cualquiera de los dos formularios.
   private pegarErrores(grupo: FormGroup, errores: Record<string, string[]>): void {
-    // ═══ ANTES: grupo: typeof this.formulario | typeof this.edicion ═══
-    // Eso le decía a TypeScript "puede ser uno u otro formulario", y
-    // como cada uno tiene su propio .get() con sus propios nombres de
-    // campo, no podía decidir cuál usar.
-    //
-    // AHORA: grupo: FormGroup, el tipo general de cualquier formulario.
-    // Su .get() acepta cualquier nombre. Los dos formularios entran
-    // aquí sin problema, porque los dos SON un FormGroup.
     for (const [clave, mensajes] of Object.entries(errores)) {
       const control = grupo.get(clave.charAt(0).toLowerCase() + clave.slice(1));
       if (control) {

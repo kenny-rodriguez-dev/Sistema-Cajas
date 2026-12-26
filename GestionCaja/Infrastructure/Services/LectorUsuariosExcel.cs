@@ -6,8 +6,7 @@ namespace Infrastructure.Services;
 
 public class LectorUsuariosExcel : ILectorUsuariosArchivo
 {
-    // Columnas esperadas: Username | Password | Correo | RolId
-
+    // Columnas: Username | Password | Correo | RolId
     public List<(int fila, CrearUsuarioDto dto)> Leer(Stream contenido, string extension) =>
         extension == ".csv" ? LeerCsv(contenido) : LeerExcel(contenido);
 
@@ -21,10 +20,8 @@ public class LectorUsuariosExcel : ILectorUsuariosArchivo
 
         foreach (var fila in filas)
         {
+            // Si el rol no es un número queda en 0 y la validación lo rechaza.
             int.TryParse(fila.Cell(4).GetString().Trim(), out int rolId);
-            // TryParse en vez de Parse: si la celda trae texto basura,
-            // deja rolId en 0 en vez de lanzar excepcion. Y un 0 falla
-            // la validacion [Range(2,3)] con un mensaje claro.
 
             resultado.Add((fila.RowNumber(), new CrearUsuarioDto
             {

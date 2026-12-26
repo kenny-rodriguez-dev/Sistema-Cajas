@@ -31,17 +31,12 @@ export class Recuperar {
     this.error.set(null);
 
     this.auth.recuperar(this.formulario.getRawValue().correo).subscribe({
+      // Muestro el mismo mensaje exista o no el correo, para no revelar
+      // qué cuentas hay registradas.
       next: () => {
         this.enviado.set(true);
         this.enviando.set(false);
       },
-      // ═══ MUESTRO ÉXITO SIEMPRE QUE LA PETICIÓN FUNCIONE ═══
-      // Exista o no el correo. El backend responde 200 en los dos
-      // casos a propósito, y la pantalla no puede contradecirlo.
-      //
-      // Si aquí dijera "ese correo no está registrado", tiraría por
-      // la borda toda la protección contra enumeración de usuarios
-      // que construiste en el servidor.
 
       error: () => {
         this.error.set('No se pudo procesar la solicitud');

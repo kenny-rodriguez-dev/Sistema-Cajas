@@ -16,14 +16,12 @@
     </div>
     }
 
-    <!-- ═══ 1. BUSCAR ═══ -->
+    <!-- Buscar -->
     <div class="bg-white border rounded-lg p-5 mb-6">
         <label class="block text-sm font-medium mb-2">Identificación del cliente</label>
         <div class="flex gap-2">
             <input [value]="cedula()" (input)="cedula.set(texto($event))" (keydown.enter)="buscar()" inputmode="numeric"
                 placeholder="0912345678" class="flex-1 border rounded px-3 py-2" />
-            <!-- [value] muestra el signal; (input) lo actualiza.
-           Es el enlace de doble vía hecho a mano, sin FormsModule. -->
             <button (click)="buscar()" class="bg-blue-600 text-white rounded px-6 py-2 font-medium">Buscar</button>
         </div>
 
@@ -36,7 +34,7 @@
     </div>
 
     @if (cliente(); as c) {
-    <!-- ═══ 2. EL CLIENTE ═══ -->
+    <!-- Datos del cliente -->
     <div class="bg-white border rounded-lg p-5 mb-6">
         <p class="text-lg font-semibold">{{ c.nombres }} {{ c.apellidos }}</p>
         <p class="text-sm text-gray-500">
@@ -52,7 +50,7 @@
 
     @if (c.activo) {
     @if (contratoActivo(); as ca) {
-    <!-- ═══ 3A. TIENE CONTRATO ACTIVO ═══ -->
+    <!-- Con contrato activo -->
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-6">
 
         <div class="bg-white border rounded-lg p-5">
@@ -72,7 +70,7 @@
             </button>
         </div>
 
-        <!-- ─── COBRAR ─── -->
+        <!-- Cobrar -->
         <div class="bg-white border rounded-lg p-5">
             <h2 class="font-semibold mb-3">Registrar pago</h2>
             <label class="block text-xs text-gray-500 mb-1">Mes a pagar</label>
@@ -85,10 +83,9 @@
             </p>
 
             @if (periodoYaPagado()) {
+            <!-- Avisa si el mes elegido ya está pagado. -->
             <p class="text-sm text-amber-700 mb-3">Ese mes ya está pagado.</p>
             }
-            <!-- Cambia el mes en el selector y este aviso reacciona solo.
-                 Es el computed que depende del signal "periodo". -->
 
             <button (click)="pagar()" [disabled]="ocupado() || !cajaAbierta() || periodoYaPagado()" class="w-full bg-green-600 text-white rounded py-2 font-medium
                            disabled:bg-gray-400 disabled:cursor-not-allowed">
@@ -96,7 +93,7 @@
             </button>
         </div>
 
-        <!-- ─── CAMBIAR SERVICIO ─── -->
+        <!-- Cambiar servicio -->
         <div class="bg-white border rounded-lg p-5">
             <h2 class="font-semibold mb-1">Cambiar de plan</h2>
             <p class="text-xs text-gray-500 mb-3">Se crea un contrato nuevo. La fecha de fin se conserva.</p>
@@ -115,7 +112,7 @@
             </div>
         </div>
 
-        <!-- ─── CAMBIAR FORMA DE PAGO ─── -->
+        <!-- Cambiar forma de pago -->
         <div class="bg-white border rounded-lg p-5">
             <h2 class="font-semibold mb-1">Cambiar forma de pago</h2>
             <p class="text-xs text-gray-500 mb-3">Se actualiza el mismo contrato: no cambia su valor.</p>
@@ -134,7 +131,7 @@
         </div>
     </div>
     } @else {
-    <!-- ═══ 3B. SIN CONTRATO ACTIVO: contratar ═══ -->
+    <!-- Sin contrato activo -->
     <div class="bg-white border rounded-lg p-5 mb-6">
         <h2 class="font-semibold mb-4">Contratar un servicio</h2>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -165,10 +162,9 @@
         </div>
 
         @if (servicioElegido(); as s) {
+        <!-- Equipos del servicio elegido -->
         <p class="text-sm text-gray-600 mt-3">{{ s.descripcion }}. Incluye: {{ s.equipos.join(', ') }}.</p>
         }
-        <!-- Otro computed: se actualiza al elegir servicio y muestra
-               los equipos que pide el enunciado. -->
 
         <button (click)="contratar()" [disabled]="ocupado()"
             class="mt-4 bg-blue-600 text-white rounded px-6 py-2 font-medium disabled:bg-gray-400">
@@ -178,7 +174,7 @@
     }
     }
 
-    <!-- ═══ 4. HISTORIAL DE CONTRATOS ═══ -->
+    <!-- Historial de contratos -->
     <h2 class="text-lg font-semibold mb-3">Historial de contratos</h2>
     <table class="w-full bg-white border rounded-lg overflow-hidden text-sm mb-6">
         <thead class="bg-gray-100">
@@ -216,7 +212,7 @@
         </tbody>
     </table>
 
-    <!-- ═══ 5. HISTORIAL DE PAGOS ═══ -->
+    <!-- Historial de pagos -->
     <h2 class="text-lg font-semibold mb-3">Historial de pagos</h2>
     <table class="w-full bg-white border rounded-lg overflow-hidden text-sm">
         <thead class="bg-gray-100">

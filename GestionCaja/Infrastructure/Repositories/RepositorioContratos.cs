@@ -62,53 +62,35 @@ public class RepositorioContratos : IRepositorioContratos
         catch (DbUpdateException)
         {
             _contexto.ChangeTracker.Clear();
+            // El cliente ya tenía un contrato activo.
             return false;
-            // El índice único filtrado rechazó el contrato:
-            // ese cliente ya tenía uno activo.
         }
     }
 
     public async Task<bool> SustituirAsync(Contrato anterior, Contrato nuevo)
     {
-        // ═══════════════════════════════════════════════════════════
-        //   TRANSACCIÓN: dos escrituras que deben pasar JUNTAS
-        // ═══════════════════════════════════════════════════════════
+        // Las dos escrituras van en una transacción: se guardan las dos o ninguna.
         using var transaccion = await _contexto.Database.BeginTransactionAsync();
 
         try
         {
+            // Primero marco el anterior como sustituido, porque solo puede haber
+            // un contrato activo por cliente.
             anterior.Estado = "SUS";
             await _contexto.SaveChangesAsync();
-            // Primero marco el viejo como sustituido. Esto es OBLIGATORIO
-            // que vaya antes: mientras siga en "VIG", el índice único
-            // filtrado no dejaría insertar el nuevo. Solo puede haber
-            // un contrato activo por cliente.
 
             _contexto.Contratos.Add(nuevo);
             await _contexto.SaveChangesAsync();
 
             await transaccion.CommitAsync();
             return true;
-            // COMMIT: recién aquí los cambios quedan grabados de verdad.
         }
         catch (DbUpdateException)
         {
+            // Si algo falla se deshace todo, para que el cliente no quede sin contrato.
             await transaccion.RollbackAsync();
             _contexto.ChangeTracker.Clear();
             return false;
-            //
-            // ═══ POR QUÉ ESTO ES CRÍTICO ═══
-            //
-            // Sin transacción, si el primer SaveChanges funciona y el
-            // segundo falla, el cliente se queda con su contrato marcado
-            // como SUSTITUIDO y ningún contrato nuevo.
-            //
-            // Resultado: un cliente PAGANDO y SIN SERVICIO, y sin forma
-            // de saber qué pasó. Eso es corrupción de datos.
-            //
-            // El rollback deshace todo. O pasan las dos escrituras, o
-            // ninguna. Eso se llama ATOMICIDAD, la A de ACID, y es
-            // pregunta de entrevista garantizada.
         }
     }
 

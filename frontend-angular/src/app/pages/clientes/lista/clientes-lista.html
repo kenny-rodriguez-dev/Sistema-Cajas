@@ -16,14 +16,12 @@
     <div class="mb-4 p-3 rounded bg-red-100 text-red-800">{{ error() }}</div>
     }
 
-    <!-- ─── BUSCAR ─── -->
+    <!-- Buscar -->
     <div class="bg-white border rounded-lg p-5 mb-6">
         <h2 class="font-semibold mb-3">Buscar por identificación</h2>
         <div class="flex gap-2">
             <input [formControl]="busqueda" (keydown.enter)="buscar()" inputmode="numeric" placeholder="0912345678"
                 class="flex-1 border rounded px-3 py-2 text-sm" />
-            <!-- (keydown.enter): Angular filtra la tecla por ti. Solo se
-           dispara con Enter, sin tener que revisar e.key a mano. -->
             <button (click)="buscar()" class="bg-blue-600 text-white rounded px-5 py-2 text-sm font-medium">
                 Buscar
             </button>
@@ -52,7 +50,7 @@
         }
     </div>
 
-    <!-- ─── EDICIÓN ─── -->
+    <!-- Edición -->
     @if (editando(); as c) {
     <div class="bg-white border-2 border-blue-200 rounded-lg p-5 mb-6">
         <h2 class="font-semibold mb-1">Editar cliente</h2>
@@ -72,9 +70,6 @@
                     }
                 </div>
                 }
-                <!-- [formControlName] CON corchetes: el nombre viene de una
-               variable (campo.clave), no es un texto fijo. Sin corchetes,
-               Angular buscaría un control llamado literalmente "campo.clave". -->
             </div>
 
             <div class="flex gap-2 mt-4">
@@ -82,17 +77,16 @@
                     class="bg-blue-600 text-white rounded px-5 py-2 text-sm font-medium disabled:bg-gray-400">
                     {{ ocupado() ? 'Guardando...' : 'Guardar cambios' }}
                 </button>
+                <!-- Con type="button" no envía el formulario. -->
                 <button type="button" (click)="cancelarEdicion()" class="border rounded px-5 py-2 text-sm">
                     Cancelar
                 </button>
-                <!-- type="button" en Cancelar. Sin él, un botón dentro de un
-               <form> es "submit" por defecto y guardaría en vez de cancelar. -->
             </div>
         </form>
     </div>
     }
 
-    <!-- ─── LISTA ─── -->
+    <!-- Lista -->
     @if (cargando()) {
     <p class="text-gray-500">Cargando...</p>
     } @else {

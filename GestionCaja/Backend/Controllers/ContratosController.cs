@@ -10,9 +10,8 @@ namespace Backend.Controllers;
 [ApiController]
 [Route("api/[controller]")]
 [Authorize(Roles = "Cajero")]
-// "Los usuarios cajeros atienden los siguientes procesos:
-//  contratar, pagos, cambio de servicio, cambio de forma de pago,
-//  cancelación de contrato."
+// Procesos del cajero: contratar, pagos, cambio de servicio, cambio de forma
+// de pago y cancelación de contrato.
 public class ContratosController : ControllerBase
 {
     private readonly IRepositorioContratos _repositorio;
@@ -36,10 +35,7 @@ public class ContratosController : ControllerBase
         FechaFin = c.FechaFin,
         ContratoAnteriorId = c.ContratoAnteriorId
     };
-    // Método privado para no repetir esta conversión cinco veces.
-    // "static" porque no usa nada de la instancia.
 
-    // ─── CATÁLOGOS ─────────────────────────────────────────────
     [HttpGet("servicios")]
     public async Task<IActionResult> ListarServicios()
     {
@@ -62,17 +58,14 @@ public class ContratosController : ControllerBase
         return Ok(formas.Select(f => new { f.Id, f.Descripcion }));
     }
 
-    // ─── HISTORIAL ─────────────────────────────────────────────
     [HttpGet("cliente/{clienteId}")]
     public async Task<IActionResult> HistorialDeCliente(int clienteId)
     {
         var contratos = await _repositorio.ListarDeClienteAsync(clienteId);
+        // Devuelve todos los contratos del cliente, no solo el actual.
         return Ok(contratos.Select(AConDto));
-        // Aquí se ve el valor de no editar nunca: este endpoint devuelve
-        // TODA la historia del cliente, no solo su estado actual.
     }
 
-    // ─── 1. CONTRATAR ──────────────────────────────────────────
     [HttpPost]
     public async Task<IActionResult> Contratar(CrearContratoDto dto)
     {
@@ -113,7 +106,6 @@ public class ContratosController : ControllerBase
         return Ok(new { contrato.Id, mensaje = "Contrato creado", contrato.FechaFin });
     }
 
-    // ─── 2. CAMBIO DE SERVICIO ─────────────────────────────────
     [HttpPost("{contratoId}/cambiar-servicio")]
     public async Task<IActionResult> CambiarServicio(int contratoId, CambiarServicioDto dto)
     {
@@ -135,35 +127,25 @@ public class ContratosController : ControllerBase
         if (nuevoServicio.Id == actual.ServicioId)
             return BadRequest(new { mensaje = "El cliente ya tiene ese servicio" });
 
-        // ═══════════════════════════════════════════════════════
-        //   AQUÍ ESTÁ LA REGLA COMPLETA DEL ENUNCIADO
-        // ═══════════════════════════════════════════════════════
-
+        // El contrato anterior no se edita: queda como sustituido y se crea uno nuevo.
         var contratoNuevo = new Contrato
         {
             ClienteId = actual.ClienteId,
             ServicioId = nuevoServicio.Id,
-            FormaPagoId = actual.FormaPagoId,   // la forma de pago se conserva
+            FormaPagoId = actual.FormaPagoId,
 
-            FechaInicio = DateTime.UtcNow,      // el nuevo empieza HOY
+            FechaInicio = DateTime.UtcNow,
 
+            // La fecha fin se copia del contrato anterior, porque el plazo no cambia.
             FechaFin = actual.FechaFin,
-            // ↑↑↑ LA LÍNEA MÁS IMPORTANTE DE TODA LA REBANADA ↑↑↑
-            //
-            // "la fecha final del contrato se mantiene"
-            //
-            // NO es DateTime.UtcNow.AddMonths(12). Se COPIA la del
-            // contrato anterior. El cliente no está firmando un plazo
-            // nuevo: está cambiando de velocidad dentro del que ya tenía.
 
-            Estado = "REN",                     // "estado de renovación de servicio"
-            ContratoAnteriorId = actual.Id,     // el eslabón de la cadena
+            Estado = "REN",  // renovación
+            ContratoAnteriorId = actual.Id,
             CreadoPorUsuarioId = UsuarioActualId
         };
 
+        // Los dos cambios se guardan en una sola transacción.
         bool exito = await _repositorio.SustituirAsync(actual, contratoNuevo);
-        // Adentro: marca el viejo como SUS e inserta el nuevo,
-        // dentro de una transacción. Las dos cosas, o ninguna.
 
         if (!exito)
             return Conflict(new { mensaje = "No se pudo completar el cambio de servicio" });
@@ -181,7 +163,6 @@ public class ContratosController : ControllerBase
         });
     }
 
-    // ─── 3. CAMBIO DE FORMA DE PAGO ────────────────────────────
     [HttpPost("{contratoId}/cambiar-forma-pago")]
     public async Task<IActionResult> CambiarFormaPago(int contratoId, CambiarFormaPagoDto dto)
     {
@@ -197,24 +178,13 @@ public class ContratosController : ControllerBase
             return NotFound(new { mensaje = "La forma de pago no existe" });
 
         contrato.FormaPagoId = dto.NuevaFormaPagoId;
+        // Aquí sí se edita el contrato, porque la forma de pago no cambia
+        // el servicio ni el precio.
         await _repositorio.GuardarAsync();
-        // ═══ FÍJATE EN LA DIFERENCIA ═══
-        //
-        // Aquí SÍ se edita el contrato, con un UPDATE simple.
-        //
-        // ¿Por qué el cambio de servicio crea uno nuevo y este no?
-        // Porque el enunciado lo dice así, y tiene sentido de negocio:
-        // el servicio define QUÉ recibe el cliente y CUÁNTO paga.
-        // La forma de pago solo define CÓMO paga. No cambia el valor
-        // del contrato, así que no amerita un registro histórico.
-        //
-        // Esta es la clase de decisión que tienes que poder justificar
-        // en una sustentación.
 
         return Ok(new { mensaje = "Forma de pago actualizada" });
     }
 
-    // ─── 4. CANCELACIÓN ────────────────────────────────────────
     [HttpPost("{contratoId}/cancelar")]
     public async Task<IActionResult> Cancelar(int contratoId)
     {
@@ -233,16 +203,8 @@ public class ContratosController : ControllerBase
 
         contrato.Estado = "CAN";
         contrato.FechaCancelacion = ahora;
+        // Al cancelar cambia el estado y la fecha fin pasa a ser la de hoy.
         contrato.FechaFin = ahora;
-        // "Si el cliente pide cancelación del contrato del servicio
-        //  se actualiza el estado Y LA FECHA FIN."
-        //
-        // Aquí la fecha fin SÍ se toca, y se pone en hoy: el contrato
-        // termina ahora, no en la fecha que estaba pactada.
-        //
-        // Compáralo con el cambio de servicio, donde la fecha se
-        // conservaba. Son reglas opuestas a propósito, y cada una
-        // responde a una situación distinta del negocio.
 
         await _repositorio.GuardarAsync();
 

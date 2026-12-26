@@ -33,10 +33,8 @@ type Dashboard = {
 };
 
 function hoyTexto(): string {
+    // Fecha con formato AAAA-MM-DD.
     return new Date().toISOString().slice(0, 10);
-    // toISOString da "2026-09-11T21:13:23.000Z".
-    // slice(0,10) se queda con "2026-09-11", que es el formato
-    // que espera un <input type="date">.
 }
 
 function Indicador({
@@ -67,8 +65,8 @@ export default function DashboardPage() {
         setCargando(true);
         setError(null);
 
+        // Revisa el formato AAAA-MM-DD.
         const formatoValido = /^\d{4}-\d{2}-\d{2}$/;
-        // 4 dígitos, guion, 2 dígitos, guion, 2 dígitos. Nada más.
 
         if (!formatoValido.test(desde) || !formatoValido.test(hasta)) {
             setError('Selecciona fechas válidas');
@@ -76,26 +74,23 @@ export default function DashboardPage() {
             return;
         }
 
+        // Se comparan como texto porque ese formato mantiene el orden.
         if (desde > hasta) {
             setError('La fecha inicial no puede ser mayor que la final');
             setCargando(false);
             return;
         }
-        // Comparar las fechas como TEXTO funciona porque el formato
-        // AAAA-MM-DD ordena igual alfabéticamente que cronológicamente.
-        // Es una de las razones por las que ese formato es el estándar.
 
         try {
             const respuesta = await apiFetch(
                 `/api/dashboard?desde=${desde}&hasta=${hasta}`
             );
 
+            // Reviso el estado antes de leer el cuerpo.
             if (respuesta.status === 403) {
                 setError('Solo los administradores pueden ver el dashboard');
                 return;
             }
-            // El status ANTES de leer el cuerpo. La lección del bug
-            // de la carga masiva, aplicada desde el principio esta vez.
 
             if (!respuesta.ok) {
                 setError(`El servidor respondió ${respuesta.status}`);
@@ -109,32 +104,18 @@ export default function DashboardPage() {
             setCargando(false);
         }
     }, [desde, hasta]);
-    // useCallback memoriza la función y solo la vuelve a crear si
-    // cambian "desde" o "hasta".
-    //
-    // ¿Por qué hace falta? Porque la uso dentro de un useEffect. Si la
-    // función se recreara en cada repintado, el useEffect la vería como
-    // "nueva" cada vez, se ejecutaría otra vez, provocaría un repintado...
-    // y entraría en bucle infinito.
 
+    // Solo carga al abrir. Después se consulta con el botón.
     useEffect(() => {
         cargar();
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
-    // El [] vacío = corre UNA sola vez, al abrir la pantalla.
-    //
-    // Antes tenía [cargar], y como "cargar" se recrea cuando cambian
-    // las fechas, se disparaba en cada tecla. Ahora el usuario cambia
-    // las fechas con calma y decide cuándo consultar, con el botón.
-    //
-    // El comentario de eslint silencia la advertencia del linter, que
-    // querría que pusiera [cargar]. Aquí lo estoy omitiendo a propósito.
 
     return (
         <main className="p-8">
             <h1 className="text-2xl font-bold mb-6">Dashboard</h1>
 
-            {/* ─── FILTRO DE FECHAS ─── */}
+            {/* Filtro de fechas */}
             <div className="bg-white border rounded-lg p-4 mb-6 flex flex-wrap gap-4 items-end">
                 <div>
                     <label className="block text-xs text-gray-500 mb-1">Desde</label>
@@ -162,9 +143,6 @@ export default function DashboardPage() {
                 >
                     {cargando ? 'Cargando...' : 'Actualizar'}
                 </button>
-                {/* type="date" es un input nativo del navegador: trae su propio
-            calendario, sin librerías. Devuelve siempre "AAAA-MM-DD",
-            que es justo lo que el backend sabe leer. */}
             </div>
 
             {error && (
@@ -173,7 +151,7 @@ export default function DashboardPage() {
 
             {datos && (
                 <>
-                    {/* ─── USUARIOS ─── */}
+                    {/* Usuarios */}
                     <h2 className="text-lg font-semibold mb-3">Usuarios</h2>
                     <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-8">
                         <Indicador etiqueta="Total" valor={datos.usuarios.total} />
@@ -188,7 +166,7 @@ export default function DashboardPage() {
                         <Indicador etiqueta="Operando una caja" valor={datos.usuarios.operandoCaja} color="text-blue-600" />
                     </div>
 
-                    {/* ─── PERIODO ─── */}
+                    {/* Periodo */}
                     <h2 className="text-lg font-semibold mb-3">
                         Actividad del periodo
                     </h2>
@@ -199,8 +177,9 @@ export default function DashboardPage() {
                         <Indicador etiqueta="Contratos activos" valor={datos.contratosActivos} />
                     </div>
 
-                    {/* ─── CAJAS ─── */}
+                    {/* Cajas */}
                     <h2 className="text-lg font-semibold mb-3">Cajas</h2>
+                    {/* Máximo dos cajeros por caja. */}
                     <table className="w-full bg-white border rounded-lg overflow-hidden text-sm">
                         <thead className="bg-gray-100">
                             <tr>
@@ -229,14 +208,8 @@ export default function DashboardPage() {
                             ))}
                         </tbody>
                     </table>
-                    {/* El "/ 2" no es decorativo: le recuerda al administrador
-              cuál es el máximo, así ve de un vistazo qué caja tiene cupo. */}
                 </>
             )}
-            {/* Ese <> </> es un "Fragment": agrupa varios elementos sin
-          meter un <div> extra en el HTML. Un componente de React
-          tiene que devolver UNA sola cosa; el fragmento la envuelve
-          sin ensuciar la estructura. */}
         </main>
     );
 }

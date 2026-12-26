@@ -16,13 +16,10 @@ type Cliente = {
     activo: boolean;
 };
 
+// Campos que se pueden editar.
 type Edicion = Omit<Cliente, 'id' | 'identificacion' | 'activo'>;
-// ═══ Omit: UN TIPO A PARTIR DE OTRO ═══
-// "Todo lo de Cliente MENOS estos tres campos". Si mañana se agrega
-// un campo a Cliente, Edicion lo hereda solo, sin reescribirlo.
-// Y quitar identificacion aquí refleja lo mismo que el backend:
-// la cédula no se edita.
 
+// Campos del formulario de edición.
 const CAMPOS: { clave: keyof Edicion; etiqueta: string }[] = [
     { clave: 'nombres', etiqueta: 'Nombres' },
     { clave: 'apellidos', etiqueta: 'Apellidos' },
@@ -31,8 +28,6 @@ const CAMPOS: { clave: keyof Edicion; etiqueta: string }[] = [
     { clave: 'direccion', etiqueta: 'Dirección' },
     { clave: 'referenciaDireccion', etiqueta: 'Referencia de la dirección' },
 ];
-// Una lista que DESCRIBE el formulario. Lo dibujo con un .map en vez
-// de escribir seis bloques casi idénticos.
 
 export default function ClientesPage() {
     const [clientes, setClientes] = useState<Cliente[]>([]);
@@ -63,9 +58,8 @@ export default function ClientesPage() {
         }
     }, []);
 
+    // Recarga al marcar la casilla.
     useEffect(() => { cargar(incluirInactivos); }, [cargar, incluirInactivos]);
-    // Recarga al marcar la casilla. Aquí sí está bien: es un clic,
-    // no una tecla, así que no hay estados intermedios como con las fechas.
 
     function limpiar() {
         setMensaje(null); setError(null); setErrores({});
@@ -84,9 +78,6 @@ export default function ClientesPage() {
 
         try {
             const r = await apiFetch(`/api/clientes/buscar?identificacion=${encodeURIComponent(valor)}`);
-            // encodeURIComponent escapa el valor para la URL. Aquí son solo
-            // dígitos, pero es el hábito correcto con cualquier dato que
-            // viaje en una URL: un espacio o un & romperían la dirección.
 
             if (r.status === 404) { setNoExiste(true); return; }
             if (!r.ok) { setError('No se pudo realizar la búsqueda'); return; }
@@ -107,8 +98,8 @@ export default function ClientesPage() {
             direccion: c.direccion,
             referenciaDireccion: c.referenciaDireccion,
         });
+        // Subo la página para que se vea el formulario.
         window.scrollTo({ top: 0, behavior: 'smooth' });
-        // El panel de edición aparece arriba: subo la página para que se vea.
     }
 
     function cancelarEdicion() {
@@ -167,8 +158,8 @@ export default function ClientesPage() {
             if (r.status === 403) { setError('No tienes permiso para esta acción'); return; }
 
             const d = await r.json();
+            // Por ejemplo, cuando tiene un contrato vigente.
             if (!r.ok) { setError(d.mensaje ?? 'No se pudo cambiar el estado'); return; }
-            // Aquí llega la salvaguarda: "tiene un contrato vigente".
 
             setMensaje(d.mensaje);
             setEncontrado(null);
@@ -199,7 +190,7 @@ export default function ClientesPage() {
             {mensaje && <div className="mb-4 p-3 rounded bg-green-100 text-green-800">{mensaje}</div>}
             {error && <div className="mb-4 p-3 rounded bg-red-100 text-red-800">{error}</div>}
 
-            {/* ─── BUSCAR POR IDENTIFICACIÓN ─── */}
+            {/* Buscar por identificación */}
             <div className="bg-white border rounded-lg p-5 mb-6">
                 <h2 className="font-semibold mb-3">Buscar por identificación</h2>
                 <div className="flex gap-2">
@@ -211,7 +202,6 @@ export default function ClientesPage() {
                         placeholder="0912345678"
                         className="flex-1 border rounded px-3 py-2 text-sm"
                     />
-                    {/* onKeyDown con Enter: buscar sin tener que ir al botón. */}
                     <button onClick={buscar} className="bg-blue-600 text-white rounded px-5 py-2 text-sm font-medium">
                         Buscar
                     </button>
@@ -234,6 +224,7 @@ export default function ClientesPage() {
                     </div>
                 )}
 
+                {/* Si no existe, ofrece registrarlo. */}
                 {noExiste && (
                     <div className="mt-4 p-4 bg-amber-50 border border-amber-200 rounded text-sm">
                         No hay ningún cliente con esa identificación.{' '}
@@ -242,11 +233,9 @@ export default function ClientesPage() {
                         </Link>
                     </div>
                 )}
-                {/* El flujo del enunciado: se busca primero. Si existe, se usa.
-            Si no, se ofrece registrarlo. */}
             </div>
 
-            {/* ─── PANEL DE EDICIÓN ─── */}
+            {/* Edición */}
             {editando && datos && (
                 <div className="bg-white border-2 border-blue-200 rounded-lg p-5 mb-6">
                     <h2 className="font-semibold mb-1">Editar cliente</h2>
@@ -282,7 +271,7 @@ export default function ClientesPage() {
                 </div>
             )}
 
-            {/* ─── LISTA ─── */}
+            {/* Lista */}
             <div className="flex justify-between items-center mb-3">
                 <h2 className="text-lg font-semibold">Todos ({clientes.length})</h2>
                 <label className="flex items-center gap-2 text-sm text-gray-600">

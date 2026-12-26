@@ -15,24 +15,21 @@ type Turno = {
     atendidoPor: string | null;
 };
 
+// Nombre de cada estado.
 const ETIQUETAS: Record<string, { texto: string; clase: string }> = {
     PEN: { texto: 'Pendiente', clase: 'bg-amber-100 text-amber-800' },
     ATE: { texto: 'Atendido', clase: 'bg-green-100 text-green-800' },
     CAN: { texto: 'Cancelado', clase: 'bg-gray-100 text-gray-600' },
 };
-// Traduzco los códigos de 3 letras a algo legible.
-// Una tabla al inicio del archivo es más limpia que un switch repetido
-// dentro del JSX.
 
 export default function TurnosPage() {
     const [cajas, setCajas] = useState<Caja[]>([]);
     const [tipos, setTipos] = useState<TipoAtencion[]>([]);
     const [turnos, setTurnos] = useState<Turno[]>([]);
 
+    // '' significa que todavía no se elige nada.
     const [cajaId, setCajaId] = useState<number | ''>('');
     const [tipoId, setTipoId] = useState<number | ''>('');
-    // El '' inicial representa "nada elegido todavía". Un <select> vacío
-    // devuelve texto, no número, por eso el tipo acepta las dos cosas.
 
     const [ultimoCodigo, setUltimoCodigo] = useState<string | null>(null);
     const [error, setError] = useState<string | null>(null);
@@ -45,8 +42,7 @@ export default function TurnosPage() {
     }, []);
 
     useEffect(() => {
-        // Promise.all lanza las tres peticiones A LA VEZ, no una tras otra.
-        // Tres viajes en paralelo tardan lo que el más lento, no la suma.
+        // Pide las tres listas al mismo tiempo.
         Promise.all([
             apiFetch('/api/cajas'),
             apiFetch('/api/turnos/tipos'),
@@ -83,10 +79,8 @@ export default function TurnosPage() {
             if (!r.ok) { setError(datos.mensaje ?? 'No se pudo generar el turno'); return; }
 
             setUltimoCodigo(datos.codigo);
+            // Recargo la lista para mostrar lo que está en la base.
             await cargarTurnos();
-            // Recargo la lista en vez de agregarle el turno nuevo a mano.
-            // Así lo que ves en pantalla es siempre lo que dice la base,
-            // no una copia que podría desincronizarse.
         } catch {
             setError('No se pudo conectar con el servidor');
         } finally {
@@ -106,8 +100,6 @@ export default function TurnosPage() {
             if (!r.ok) { setError(d.mensaje ?? 'No se pudo cancelar'); return; }
 
             await cargarTurnos();
-            // No hace falta mensaje de éxito: la etiqueta del turno pasa
-            // a "Cancelado" en la tabla, y esa es la confirmación visual.
         } catch {
             setError('No se pudo conectar con el servidor');
         }
@@ -123,6 +115,7 @@ export default function TurnosPage() {
                 <div className="flex flex-wrap gap-4 items-end">
                     <div>
                         <label className="block text-xs text-gray-500 mb-1">Caja</label>
+                        {/* El select devuelve texto, por eso uso Number(). */}
                         <select
                             value={cajaId}
                             onChange={(e) => setCajaId(e.target.value === '' ? '' : Number(e.target.value))}
@@ -133,9 +126,6 @@ export default function TurnosPage() {
                                 <option key={c.id} value={c.id}>{c.nombre}</option>
                             ))}
                         </select>
-                        {/* Un <select> siempre devuelve TEXTO, aunque el value sea un
-                número. Por eso el Number(): sin él mandaría "1" en vez de 1
-                y el backend lo rechazaría. */}
                     </div>
 
                     <div>
@@ -167,9 +157,6 @@ export default function TurnosPage() {
                         <p className="text-4xl font-bold font-mono text-green-900 mt-1">{ultimoCodigo}</p>
                     </div>
                 )}
-                {/* Grande y en monoespaciada: es el número que el cliente tiene
-            que leer en pantalla. font-mono hace que todos los dígitos
-            ocupen lo mismo y el código no "baile" al cambiar. */}
             </div>
 
             {error && <div className="mb-4 p-3 rounded bg-red-100 text-red-800">{error}</div>}

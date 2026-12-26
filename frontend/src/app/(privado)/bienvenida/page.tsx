@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { apiFetch } from '@/lib/api';
 
+// La fecha llega como texto.
 type Bienvenida = {
     username: string;
     rol: string;
@@ -12,9 +13,6 @@ type Bienvenida = {
     descripcionTurnos: string;
     usuariosPendientesAprobacion: number | null;
 };
-// Fíjate que miembroDesde es "string", no Date.
-// El JSON no tiene tipo fecha: todo viaja como texto.
-// Lo convierto a Date solo cuando lo voy a mostrar.
 
 function Tarjeta({
     etiqueta,
@@ -32,7 +30,6 @@ function Tarjeta({
             {detalle && <p className="text-xs text-gray-400 mt-2">{detalle}</p>}
         </div>
     );
-    // El "?" en detalle lo hace opcional. Si no lo paso, no se dibuja.
 }
 
 export default function BienvenidaPage() {
@@ -40,6 +37,7 @@ export default function BienvenidaPage() {
     const [error, setError] = useState<string | null>(null);
     const [cargando, setCargando] = useState(true);
 
+    // Los datos vienen del backend y no de localStorage, porque eso se puede editar.
     useEffect(() => {
         apiFetch('/api/dashboard/bienvenida')
             .then(async (respuesta) => {
@@ -49,13 +47,6 @@ export default function BienvenidaPage() {
             .catch((e) => setError(e.message))
             .finally(() => setCargando(false));
     }, []);
-    // Ya no leo la sesión de localStorage para mostrar el nombre.
-    // Ahora los datos vienen del backend, que los saca del token.
-    //
-    // ¿Por qué el cambio? Porque localStorage lo puede editar cualquiera
-    // desde las herramientas del navegador. Si mañana muestro algo que
-    // dependa del rol, quiero que ese rol venga verificado, no del disco
-    // del usuario.
 
     if (cargando) return <main className="p-8 text-gray-500">Cargando...</main>;
 
@@ -76,21 +67,16 @@ export default function BienvenidaPage() {
                 {datos.rol} · {datos.correo} · Miembro desde{' '}
                 {new Date(datos.miembroDesde).toLocaleDateString('es-EC')}
             </p>
-            {/* toLocaleDateString con 'es-EC' formatea a la ecuatoriana:
-          11/9/2026 y no 9/11/2026 como sería en Estados Unidos.
-          Y aquí es donde importa la "Z" que descubriste: sin ella,
-          esta línea mostraría la fecha corrida cinco horas. */}
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 max-w-4xl">
+                {/* La descripción viene del backend según el rol. */}
                 <Tarjeta
                     etiqueta="Turnos atendidos hoy"
                     valor={datos.turnosAtendidosHoy}
                     detalle={datos.descripcionTurnos}
                 />
-                {/* La descripción viene del backend, no está escrita aquí.
-            Por eso el mismo componente sirve para los tres roles
-            sin un solo "if" sobre el rol. */}
 
+                {/* Comparo con null para que también se muestre cuando el valor es 0. */}
                 {datos.usuariosPendientesAprobacion !== null && (
                     <Tarjeta
                         etiqueta="Usuarios pendientes"
@@ -98,11 +84,6 @@ export default function BienvenidaPage() {
                         detalle="Esperan aprobación de un administrador"
                     />
                 )}
-                {/* Comparo con !== null a propósito, y no con un simple
-            "if (valor)". Si el conteo fuera 0, JavaScript lo trata
-            como falso y la tarjeta desaparecería... justo cuando la
-            respuesta correcta es mostrar un cero.
-            Ese error tiene nombre: falsy values. Muerde seguido. */}
             </div>
         </main>
     );

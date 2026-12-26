@@ -19,7 +19,6 @@ public class CajasController : ControllerBase
     private int UsuarioActualId =>
         int.Parse(User.FindFirst(ClaimTypes.NameIdentifier)!.Value);
 
-    // ─── LISTAR (cambió la forma de los cajeros) ───────────────
     [HttpGet]
     [Authorize(Roles = "Gestor,Administrador")]
     public async Task<IActionResult> Listar()
@@ -30,6 +29,7 @@ public class CajasController : ControllerBase
         {
             Id = c.Id,
             Nombre = c.Nombre,
+            // El Id del cajero se usa en el botón de quitar.
             CajerosAsignados = c.Asignaciones
                 .Select(a => new CajeroAsignadoDto
                 {
@@ -37,13 +37,10 @@ public class CajasController : ControllerBase
                     Username = a.Usuario.Username
                 })
                 .ToList(),
-            // Ahora cada cajero va con su Id. Es lo que necesita
-            // la pantalla para el botón de quitar.
             OcupadaPor = c.Sesiones.FirstOrDefault()?.Usuario.Username
         }));
     }
 
-    // ─── ASIGNAR (sin cambios) ─────────────────────────────────
     [HttpPost("{cajaId}/asignaciones")]
     [Authorize(Roles = "Gestor")]
     public async Task<IActionResult> AsignarCajero(int cajaId, AsignarCajeroDto dto)
@@ -75,10 +72,7 @@ public class CajasController : ControllerBase
         return Ok(new { mensaje = $"{usuario.Username} asignado a {caja.Nombre}" });
     }
 
-    // ─── QUITAR (NUEVO) ────────────────────────────────────────
     [HttpDelete("{cajaId}/asignaciones/{usuarioId}")]
-    // DELETE, no POST. En REST el verbo dice qué haces:
-    // POST crea una asignación, DELETE la elimina, sobre la MISMA URL.
     [Authorize(Roles = "Gestor")]
     public async Task<IActionResult> QuitarCajero(int cajaId, int usuarioId)
     {
@@ -87,28 +81,19 @@ public class CajasController : ControllerBase
 
         var sesion = await _repositorio.ObtenerSesionAbiertaDeUsuarioAsync(usuarioId);
 
+        // Si el cajero tiene la caja abierta, primero tiene que cerrarla.
+        // Si no, se quedaría con una sesión abierta en una caja que ya no ve.
         if (sesion is not null && sesion.CajaId == cajaId)
             return Conflict(new
             {
                 mensaje = "No se puede quitar: el cajero tiene esta caja abierta en este momento"
             });
-        // ═══ LA REGLA QUE NADIE PIDE Y QUE HACE FALTA ═══
-        //
-        // Sin esto, el gestor quita a un cajero que está cobrando AHORA.
-        // Queda una sesión abierta a nombre de alguien que ya no tiene
-        // permiso sobre esa caja: el cajero no podría ni cerrarla
-        // desde la pantalla, porque la caja ya no aparece en sus cajas.
-        //
-        // Primero se cierra la sesión, después se quita el permiso.
-        // Otra salvaguarda: el enunciado no la pide hasta que alguien
-        // la rompe.
 
         await _repositorio.QuitarAsignacionAsync(cajaId, usuarioId);
 
         return Ok(new { mensaje = "Cajero quitado de la caja" });
     }
 
-    // ─── ABRIR (sin cambios) ───────────────────────────────────
     [HttpPost("{cajaId}/abrir")]
     [Authorize(Roles = "Cajero")]
     public async Task<IActionResult> AbrirSesion(int cajaId)
@@ -140,7 +125,6 @@ public class CajasController : ControllerBase
         return Ok(new { mensaje = "Sesión abierta" });
     }
 
-    // ─── CERRAR (sin cambios) ──────────────────────────────────
     [HttpPost("cerrar")]
     [Authorize(Roles = "Cajero")]
     public async Task<IActionResult> CerrarSesion()
@@ -155,7 +139,6 @@ public class CajasController : ControllerBase
         return Ok(new { mensaje = "Sesión cerrada" });
     }
 
-    // ─── MIS CAJAS (sin cambios) ───────────────────────────────
     [HttpGet("mis-cajas")]
     [Authorize(Roles = "Cajero")]
     public async Task<IActionResult> MisCajas()

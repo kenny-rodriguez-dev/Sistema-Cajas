@@ -14,10 +14,9 @@ type Usuario = {
     aprobado: boolean;
     fechaCreacion: string;
     creadoPor: string | null;
+    // null si no está bloqueado.
     bloqueadoHasta: string | null;
     sesionesActivas: number;
-    // null si no está bloqueado, o si el bloqueo ya venció:
-    // el backend se encarga de mandarlo así.
 };
 
 type ErrorFila = { fila: number; errores: string[] };
@@ -25,8 +24,8 @@ type ErrorFila = { fila: number; errores: string[] };
 const VACIO = { username: '', password: '', correo: '', rolId: 3 };
 
 function hora(iso: string): string {
+    // Solo la hora, porque el bloqueo dura 15 minutos.
     return new Date(iso).toLocaleTimeString('es-EC', { hour: '2-digit', minute: '2-digit' });
-    // Solo la hora: el bloqueo dura 15 minutos, la fecha sobra.
 }
 
 export default function UsuariosPage() {
@@ -36,10 +35,8 @@ export default function UsuariosPage() {
 
     const [editando, setEditando] = useState<Usuario | null>(null);
     const [edicion, setEdicion] = useState({ correo: '', rolId: 3 });
+    // Errores separados para crear y editar, porque los dos tienen correo.
     const [erroresEdicion, setErroresEdicion] = useState<Record<string, string[]>>({});
-    // Errores APARTE para la edición. Los dos formularios tienen un campo
-    // "correo": si compartieran estado, un error al editar aparecería
-    // también debajo del correo del formulario de crear.
 
     const [mensaje, setMensaje] = useState<string | null>(null);
     const [error, setError] = useState<string | null>(null);
@@ -72,12 +69,11 @@ export default function UsuariosPage() {
         setMensaje(null); setError(null); setErroresCarga(null);
     }
 
+    // Sirve para los dos formularios.
     function erroresDe(fuente: Record<string, string[]>, campo: string): string[] {
         const clave = Object.keys(fuente).find((k) => k.toLowerCase() === campo.toLowerCase());
         return clave ? fuente[clave] : [];
     }
-    // Recibe de qué objeto de errores leer. Así el mismo ayudante sirve
-    // para el formulario de crear y para el de editar.
 
     async function crear() {
         setOcupado(true); limpiar();
@@ -100,8 +96,7 @@ export default function UsuariosPage() {
     }
 
     async function accion(ruta: string) {
-        // Aprobar, activar/desactivar y desbloquear: los tres son un POST
-        // sin datos que después recarga la tabla.
+        // Aprobar, activar y desbloquear hacen lo mismo: un POST y recargar.
         setOcupado(true); limpiar();
         try {
             const r = await apiFetch(ruta, { method: 'POST' });
@@ -136,10 +131,8 @@ export default function UsuariosPage() {
         try {
             const r = await apiFetch(`/api/usuarios/${editando.id}`, {
                 method: 'PUT',
+                // El endpoint también pide "activo", así que mando el que ya tenía.
                 body: JSON.stringify({ ...edicion, activo: editando.activo }),
-                // El endpoint pide también "activo". Mando el valor que ya tenía:
-                // activar y desactivar tienen su propio botón, y aquí solo se
-                // edita el correo y el rol.
             });
             if (r.status === 403) { setError('Solo un administrador puede editar usuarios'); return; }
 
@@ -207,15 +200,14 @@ export default function UsuariosPage() {
                 </div>
             )}
 
-            {/* ─── EDICIÓN (solo admin) ─── */}
+            {/* Edición (solo administrador) */}
             {editando && (
                 <div className="bg-white border-2 border-blue-200 rounded-lg p-5 mb-6">
                     <h2 className="font-semibold mb-1">Editar usuario</h2>
+                    {/* El nombre de usuario no se edita. */}
                     <p className="text-sm text-gray-500 mb-4">
                         Usuario: <span className="font-mono">{editando.username}</span> (no se puede modificar)
                     </p>
-                    {/* El username no se edita por la misma razón que la cédula:
-              es la identidad que aparece en los registros históricos. */}
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div>
@@ -254,7 +246,7 @@ export default function UsuariosPage() {
                 </div>
             )}
 
-            {/* ─── CREAR ─── */}
+            {/* Crear usuario */}
             <div className="bg-white border rounded-lg p-5 mb-6">
                 <h2 className="font-semibold mb-4">Crear usuario</h2>
                 {!soyAdmin && (
@@ -302,7 +294,7 @@ export default function UsuariosPage() {
                 </button>
             </div>
 
-            {/* ─── CARGA MASIVA (solo admin) ─── */}
+            {/* Carga masiva (solo administrador) */}
             {soyAdmin && (
                 <div className="bg-white border rounded-lg p-5 mb-6">
                     <h2 className="font-semibold mb-2">Carga masiva</h2>
@@ -343,7 +335,7 @@ export default function UsuariosPage() {
                 </div>
             )}
 
-            {/* ─── TABLA ─── */}
+            {/* Usuarios */}
             <h2 className="text-lg font-semibold mb-3">Todos los usuarios ({usuarios.length})</h2>
 
             <table className="w-full bg-white border rounded-lg overflow-hidden text-sm">
@@ -400,6 +392,7 @@ export default function UsuariosPage() {
                                                 Desbloquear
                                             </button>
                                         )}
+                                        {/* Los administradores no se editan desde aquí. */}
                                         {u.rolId !== 1 && (
                                             <>
                                                 <button onClick={() => empezarEdicion(u)}
@@ -418,8 +411,6 @@ export default function UsuariosPage() {
                                                 )}
                                             </>
                                         )}
-                                        {/* Los administradores no se editan ni se desactivan
-                        desde aquí: el backend lo prohíbe igual. */}
                                     </div>
                                 </td>
                             )}

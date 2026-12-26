@@ -11,10 +11,10 @@ public class RepositorioPagos : IRepositorioPagos
 
     public RepositorioPagos(AppDbContext contexto) => _contexto = contexto;
 
+    // Incluye el servicio porque de ahí sale el precio.
     public async Task<Contrato?> ObtenerContratoConServicioAsync(int contratoId) =>
         await _contexto.Contratos
             .Include(c => c.Servicio)
-            // El Include es obligatorio: de ahí sale el PRECIO.
             .FirstOrDefaultAsync(c => c.Id == contratoId);
 
     public async Task<bool> ExistePagoDelPeriodoAsync(int clienteId, string periodo) =>
@@ -31,9 +31,8 @@ public class RepositorioPagos : IRepositorioPagos
         catch (DbUpdateException)
         {
             _contexto.ChangeTracker.Clear();
+            // Otro cajero ya cobró ese mes.
             return false;
-            // El índice único rechazó el pago: otro cajero cobró ese
-            // mes a ese cliente en el mismo instante. Carrera perdida.
         }
     }
 
@@ -45,7 +44,4 @@ public class RepositorioPagos : IRepositorioPagos
             .Where(p => p.ClienteId == clienteId)
             .OrderByDescending(p => p.Periodo)
             .ToListAsync();
-    // OrderByDescending sobre el texto del periodo funciona porque
-    // "AAAA-MM" ordena igual alfabética que cronológicamente.
-    // El mismo truco que usaste con las fechas del dashboard.
 }

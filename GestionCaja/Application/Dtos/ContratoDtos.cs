@@ -2,10 +2,6 @@
 
 namespace Application.Dtos;
 
-// Varios DTOs en un archivo porque son cortos y del mismo tema.
-// Que cada clase tenga su archivo es lo normal, pero agrupar por
-// tema cuando son pequeños también es una práctica aceptada.
-
 public class CrearContratoDto
 {
     [Required]

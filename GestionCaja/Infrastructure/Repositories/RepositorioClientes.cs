@@ -11,28 +11,22 @@ public class RepositorioClientes : IRepositorioClientes
 
     public RepositorioClientes(AppDbContext contexto) => _contexto = contexto;
 
+    // Con incluirInactivos en true trae todos.
     public async Task<List<Cliente>> ListarAsync(bool incluirInactivos) =>
         await _contexto.Clientes
             .Where(c => incluirInactivos || c.Activo)
-            // Si incluirInactivos es true, la condición siempre se cumple
-            // y trae todos. Si es false, solo los activos. Una consulta
-            // en vez de dos métodos casi iguales.
             .OrderBy(c => c.Apellidos).ThenBy(c => c.Nombres)
             .ToListAsync();
 
     public async Task<Cliente?> ObtenerPorIdAsync(int id) =>
         await _contexto.Clientes.FirstOrDefaultAsync(c => c.Id == id && c.Activo);
 
+    // También busca entre los inactivos, para poder reactivarlos.
     public async Task<Cliente?> ObtenerParaEditarAsync(int id) =>
         await _contexto.Clientes.FirstOrDefaultAsync(c => c.Id == id);
-    // SIN filtrar por Activo. Para reactivar a un cliente hay que
-    // poder encontrarlo aunque esté desactivado.
 
     public async Task<Cliente?> BuscarPorIdentificacionAsync(string identificacion) =>
         await _contexto.Clientes.FirstOrDefaultAsync(c => c.Identificacion == identificacion);
-    // Esta búsqueda es rapidísima aunque haya un millón de clientes:
-    // la columna tiene el índice único que creaste en la rebanada 1A.
-    // SQL Server va directo a la fila sin recorrer la tabla.
 
     public async Task<bool> ExisteIdentificacionAsync(string identificacion) =>
         await _contexto.Clientes.AnyAsync(c => c.Identificacion == identificacion);

@@ -16,13 +16,9 @@ export default function LayoutPrivado({
 }: {
     children: React.ReactNode;
 }) {
-    // "children" son las páginas que este layout envuelve.
-    // Yo dibujo el sidebar y donde ponga {children} se pinta la página
-    // que corresponda a la URL actual.
-
     const router = useRouter();
+    // Para marcar la opción activa del menú.
     const pathname = usePathname();
-    // usePathname me da la URL actual. La uso para resaltar la opción activa.
 
     const [cargando, setCargando] = useState(true);
     const [menu, setMenu] = useState<OpcionMenu[]>([]);
@@ -32,62 +28,51 @@ export default function LayoutPrivado({
     useEffect(() => {
         const sesion = leerSesion();
 
+        // Si no hay sesión manda al login. Protege todas las pantallas de esta carpeta.
         if (!sesion) {
             router.replace('/login');
             return;
         }
-        // GUARDIA ÚNICO. Antes esto estaba dentro de la página de clientes.
-        // Ahora vive aquí y cubre TODAS las pantallas privadas.
-        // Una pantalla nueva queda protegida solo por estar en esta carpeta.
 
         setUsuario(sesion.username);
         setRol(sesion.rol);
 
-        // Pido el menú al backend.
         apiFetch('/api/menu')
             .then((respuesta) => {
                 if (!respuesta.ok) throw new Error('No se pudo cargar el menú');
                 return respuesta.json();
             })
             .then((opciones: OpcionMenu[]) => setMenu(opciones))
+            // Si falla, el menú queda vacío.
             .catch(() => setMenu([]))
-            // Si falla, dejo el menú vacío en vez de reventar la aplicación.
-            // El 401 por token vencido ya lo maneja apiFetch por su cuenta.
             .finally(() => setCargando(false));
     }, [router]);
 
+    // Primero aviso al backend y después borro el token, porque la petición
+    // lo necesita.
     async function cerrarSesion() {
         try {
             await apiFetch('/api/auth/logout', { method: 'POST' });
         } catch {
-            // Si no hay red, igual cerramos la sesión en este navegador.
-            // El usuario pidió salir: no lo dejamos atrapado por un fallo de conexión.
+            // Si no hay conexión, igual cierro la sesión en el navegador.
         }
         borrarSesion();
         router.replace('/login');
     }
-    // ═══ EL ORDEN ES TODO ═══
-    // Primero se avisa al backend, DESPUÉS se borra el token local.
-    //
-    // Al revés no funciona: si borrara primero, apiFetch ya no encontraría
-    // el token para pegarlo en la cabecera, y la petición de logout llegaría
-    // sin identificar. El backend respondería 401 y la sesión seguiría viva
-    // en el servidor, que es justo lo que queremos evitar.
 
     if (cargando) {
+        // Mientras carga el menú.
         return (
             <div className="min-h-screen flex items-center justify-center text-gray-500">
                 Cargando...
             </div>
         );
-        // El "loading" que pide el enunciado. Y evita que la pantalla
-        // parpadee mostrando un sidebar vacío antes de tener los datos.
     }
 
     return (
         <div className="min-h-screen flex">
 
-            {/* ─── SIDEBAR ─── */}
+            {/* Menú lateral */}
             <aside className="w-64 bg-slate-800 text-slate-100 flex flex-col">
                 <div className="p-5 border-b border-slate-700">
                     <h2 className="font-bold text-lg">Gestión de Caja</h2>
@@ -101,6 +86,7 @@ export default function LayoutPrivado({
                     {menu.map((opcion) => {
                         const activa = pathname === opcion.ruta;
 
+                        // El backend ya manda solo las opciones del rol.
                         return (
                             <Link
                                 key={opcion.ruta}
@@ -113,14 +99,6 @@ export default function LayoutPrivado({
                                 {opcion.etiqueta}
                             </Link>
                         );
-                        // <Link> en vez de <a>: navega SIN recargar la página entera.
-                        // Con un <a> normal se perdería todo el estado y la aplicación
-                        // se sentiría lenta.
-                        //
-                        // ═══ Y AQUÍ ESTÁ EL PUNTO DE TODA LA REBANADA ═══
-                        // Este .map no sabe NADA de roles. No hay un solo "if" que
-                        // pregunte si eres administrador. Solo pinta lo que el backend
-                        // le mandó, y el backend ya filtró según el token.
                     })}
 
                     {menu.length === 0 && (
@@ -139,7 +117,7 @@ export default function LayoutPrivado({
                 </div>
             </aside>
 
-            {/* ─── CONTENIDO ─── */}
+            {/* Contenido */}
             <div className="flex-1 bg-gray-50">
                 {children}
             </div>

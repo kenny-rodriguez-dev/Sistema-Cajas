@@ -20,8 +20,6 @@ export class Caja {
   cargando = signal(true);
   ocupado = signal(false);
 
-  // Dos computed encadenados: si cambia cualquiera de los signals
-  // de origen, la cascada se recalcula sola.
   miCaja = computed(() =>
     this.cajas().find((c) => c.id === this.miSesionCajaId()) ?? null
   );
@@ -29,9 +27,8 @@ export class Caja {
   turnosDeMiCaja = computed(() => {
     const caja = this.miCaja();
     if (!caja) return [];
+    // Turnos pendientes de la caja que tengo abierta.
     return this.turnos().filter((t) => t.estado === 'PEN' && t.caja === caja.nombre);
-    // Solo los pendientes de LA caja que tengo abierta.
-    // El backend igual lo verifica: un turno de otra caja da 403.
   });
 
   constructor() {
@@ -59,9 +56,8 @@ export class Caja {
     });
   }
 
+  // Abrir, cerrar y atender hacen lo mismo: un POST y recargar.
   private ejecutar(accion: Observable<{ mensaje: string }>, mensajeExito: string): void {
-    // Abrir, cerrar y atender son un POST sin datos que después
-    // recarga. Un método para los tres.
     this.error.set(null);
     this.exito.set(null);
     this.ocupado.set(true);

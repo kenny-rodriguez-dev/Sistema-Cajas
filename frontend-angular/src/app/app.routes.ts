@@ -4,7 +4,7 @@ import { authGuard, rolGuard } from './guards/auth.guard';
 export const routes: Routes = [
     { path: '', redirectTo: 'bienvenida', pathMatch: 'full' },
 
-    // ─── PÚBLICAS ───
+    // Públicas
     {
         path: 'login',
         loadComponent: () => import('./pages/login/login').then((m) => m.Login),
@@ -18,7 +18,7 @@ export const routes: Routes = [
         loadComponent: () => import('./pages/restablecer/restablecer').then((m) => m.Restablecer),
     },
 
-    // ─── ZONA PRIVADA ───
+    // Privadas
     {
         path: '',
         loadComponent: () => import('./layouts/privado/privado').then((m) => m.Privado),
@@ -36,9 +36,7 @@ export const routes: Routes = [
             {
                 path: 'clientes',
                 pathMatch: 'full',
-                // pathMatch 'full' = esta ruta solo coincide con /clientes EXACTO.
-                // Sin esto, Angular podría intentar usarla para /clientes/nuevo
-                // por coincidir el comienzo. Así queda explícito.
+                // Con full solo coincide con /clientes y no con /clientes/nuevo.
                 canActivate: [rolGuard(['Cajero'])],
                 loadComponent: () =>
                     import('./pages/clientes/lista/clientes-lista').then((m) => m.ClientesLista),
@@ -67,8 +65,7 @@ export const routes: Routes = [
             },
             {
                 path: 'cajas',
-                // La URL sigue siendo /cajas: es la que está guardada en el menú
-                // de la base de datos. Lo que cambió es el nombre del componente.
+                // La ruta es /cajas porque así está guardada en el menú de la base de datos.
                 canActivate: [rolGuard(['Gestor'])],
                 loadComponent: () =>
                     import('./pages/asignacion-cajas/asignacion-cajas').then((m) => m.AsignacionCajas),

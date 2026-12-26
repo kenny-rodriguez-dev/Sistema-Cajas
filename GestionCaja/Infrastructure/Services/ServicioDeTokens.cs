@@ -13,13 +13,10 @@ public class ServicioDeTokens
 
     public ServicioDeTokens(IConfiguration configuracion) => _configuracion = configuracion;
 
+    // Devuelve también el Jti, que se guarda en la sesión.
     public (string token, DateTime expira, string jti) GenerarToken(Usuario usuario)
-    // ↑ La tupla ahora devuelve TRES cosas: el login necesita el Jti
-    //   para guardar la sesión.
     {
         var jti = Guid.NewGuid().ToString();
-        // Antes el Guid se creaba adentro de la lista de claims y se perdía.
-        // Ahora lo guardo en una variable para poder devolverlo.
 
         var claims = new List<Claim>
         {

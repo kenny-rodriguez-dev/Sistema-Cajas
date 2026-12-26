@@ -146,9 +146,7 @@ namespace Infrastructure.Migrations
                 table: "Turnos",
                 column: "TipoAtencionId");
 
-            // ═══════════════════════════════════════════════════════════
-            //   STORED PROCEDURE (requisito del enunciado)
-            // ═══════════════════════════════════════════════════════════
+            // Stored procedure que entrega el número del turno.
             migrationBuilder.Sql(@"
 CREATE OR ALTER PROCEDURE sp_SiguienteNumeroTurno
     @TipoAtencionId INT,
@@ -160,18 +158,13 @@ BEGIN
 
     BEGIN TRANSACTION;
 
-    -- Intento subir el contador que ya existe para este tipo y esta fecha.
-    -- La doble asignación ""@Numero = UltimoNumero = UltimoNumero + 1""
-    -- lee y escribe EN LA MISMA SENTENCIA. No existe ningún instante
-    -- entre una cosa y la otra: por eso dos peticiones simultaneas
-    -- reciben números distintos, y no el mismo.
+    -- Lee y suma en una sola sentencia, para que no se repita el número.
     UPDATE ContadoresTurno WITH (UPDLOCK, SERIALIZABLE)
     SET @Numero = UltimoNumero = UltimoNumero + 1
     WHERE TipoAtencionId = @TipoAtencionId
       AND Fecha = @Fecha;
 
-    -- Si no actualizó ninguna fila, es el primer turno del día:
-    -- hay que crear el contador.
+    -- Primer turno del día para este tipo.
     IF @@ROWCOUNT = 0
     BEGIN
         INSERT INTO ContadoresTurno (TipoAtencionId, Fecha, UltimoNumero)
@@ -182,9 +175,6 @@ BEGIN
     COMMIT TRANSACTION;
 END
 ");
-
-            // Y para poder deshacerlo, en el metodo Down() va:
-            //   migrationBuilder.Sql(""DROP PROCEDURE IF EXISTS sp_SiguienteNumeroTurno"");
         }
 
         /// <inheritdoc />

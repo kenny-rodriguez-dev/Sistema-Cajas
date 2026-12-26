@@ -18,24 +18,19 @@ public class LectorClientesExcel : ILectorClientesArchivo
         var resultado = new List<(int, CrearClienteDto)>();
 
         using var libro = new XLWorkbook(contenido);
-        // "using" = cierra y libera el archivo al terminar, pase lo que pase.
-        // Sin él, el archivo quedaría abierto ocupando memoria.
 
-        var hoja = libro.Worksheet(1);   // la primera hoja
+        var hoja = libro.Worksheet(1);
 
+        // Salto la primera fila, que son los encabezados.
         var filas = hoja.RangeUsed()?.RowsUsed().Skip(1);
-        // RangeUsed = solo el rectángulo con datos, no el millón de
-        // filas vacías que tiene toda hoja de Excel.
-        //
-        // Skip(1) = saltar la primera fila, que son los encabezados.
 
         if (filas is null) return resultado;
 
         foreach (var fila in filas)
         {
             resultado.Add((
+                // Número de fila como se ve en Excel.
                 fila.RowNumber(),
-                // El número real de Excel, el que el usuario ve a la izquierda.
 
                 new CrearClienteDto
                 {
@@ -53,14 +48,9 @@ public class LectorClientesExcel : ILectorClientesArchivo
         return resultado;
     }
 
+    // GetString funciona aunque la cédula esté guardada como número.
     private static string Celda(IXLRangeRow fila, int columna) =>
         fila.Cell(columna).GetString().Trim();
-    // GetString() y no GetValue<string>(): si alguien escribió la cédula
-    // como número, Excel la guarda como número y GetValue reventaría.
-    // GetString convierte lo que sea a texto.
-    //
-    // Trim() quita espacios sobrantes. En archivos hechos a mano
-    // hay espacios invisibles POR TODAS PARTES.
 
     private static List<(int, CrearClienteDto)> LeerCsv(Stream contenido)
     {
@@ -73,18 +63,12 @@ public class LectorClientesExcel : ILectorClientesArchivo
         while ((linea = lector.ReadLine()) is not null)
         {
             numeroFila++;
-            if (numeroFila == 1) continue;              // encabezados
+            if (numeroFila == 1) continue;  // encabezados
             if (string.IsNullOrWhiteSpace(linea)) continue;
 
+            // Excel en español exporta el CSV con punto y coma.
+            // No soporta un punto y coma dentro de un campo.
             var partes = linea.Split(';');
-            // Punto y coma, no coma: en configuración regional de
-            // Latinoamérica, Excel exporta CSV con punto y coma,
-            // porque la coma se usa como separador decimal.
-            //
-            // AVISO HONESTO: este parser es básico. Si un campo trae
-            // un punto y coma dentro de comillas, se rompe. Para
-            // producción se usa una librería como CsvHelper. Lo dejo
-            // simple a propósito para que se entienda qué hace.
 
             if (partes.Length < 7) continue;
 

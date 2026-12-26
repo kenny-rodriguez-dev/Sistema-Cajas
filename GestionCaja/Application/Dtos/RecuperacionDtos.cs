@@ -19,8 +19,6 @@ public class RestablecerPasswordDto
         ErrorMessage = "Debe tener entre 8 y 30 caracteres")]
     [RegularExpression(@"^(?=.*[0-9])(?=.*[A-Z]).+$",
         ErrorMessage = "Debe tener al menos un número y una mayúscula")]
+    // Mismas reglas que al crear el usuario.
     public string NuevaPassword { get; set; } = string.Empty;
-    // Las MISMAS reglas que al crear el usuario. Si aquí fueran más
-    // flojas, la recuperación se convertiría en la puerta trasera
-    // para poner contraseñas débiles.
 }

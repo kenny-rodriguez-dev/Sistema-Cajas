@@ -8,9 +8,7 @@ export class MenuService {
     private http = inject(HttpClient);
 
     obtenerMenu() {
+        // El backend saca el rol del token.
         return this.http.get<OpcionMenu[]>(`${environment.apiUrl}/api/menu`);
-        // El rol NO se manda como parámetro: el backend lo saca del token.
-        // El interceptor ya puso la cabecera Authorization, así que este
-        // servicio no sabe nada de tokens. Cada pieza hace una sola cosa.
     }
 }

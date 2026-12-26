@@ -9,9 +9,8 @@ export default function Home() {
 
   useEffect(() => {
     const sesion = leerSesion();
+    // Con sesión va a bienvenida. Si no, al login.
     router.replace(sesion ? '/bienvenida' : '/login');
-    // Si ya entró, a bienvenida. Si no, al login.
-    // Es un operador ternario: condición ? esto : lo otro.
   }, [router]);
 
   return (

@@ -22,7 +22,7 @@
     </div>
     }
 
-    <!-- ─── EDICIÓN ─── -->
+    <!-- Edición -->
     @if (editando(); as u) {
     <div class="bg-white border-2 border-blue-200 rounded-lg p-5 mb-6">
         <h2 class="font-semibold mb-1">Editar usuario</h2>
@@ -62,7 +62,7 @@
     </div>
     }
 
-    <!-- ─── CREAR ─── -->
+    <!-- Crear usuario -->
     <div class="bg-white border rounded-lg p-5 mb-6">
         <h2 class="font-semibold mb-4">Crear usuario</h2>
         @if (!soyAdmin()) {
@@ -108,7 +108,7 @@
         </form>
     </div>
 
-    <!-- ─── CARGA MASIVA ─── -->
+    <!-- Carga masiva -->
     @if (soyAdmin()) {
     <div class="bg-white border rounded-lg p-5 mb-6">
         <h2 class="font-semibold mb-2">Carga masiva</h2>
@@ -147,7 +147,7 @@
     </div>
     }
 
-    <!-- ─── TABLA ─── -->
+    <!-- Usuarios -->
     @if (cargando()) {
     <p class="text-gray-500">Cargando...</p>
     } @else {
@@ -190,8 +190,6 @@
                             En línea{{ u.sesionesActivas > 1 ? ' (' + u.sesionesActivas + ')' : '' }}
                         </span>
                         }
-                        <!-- El pipe date convierte la hora UTC a tu hora local
-                     solo, gracias a la "Z" del backend. -->
                     </div>
                 </td>
                 <td class="px-4 py-2 text-gray-500">{{ u.creadoPor ?? '—' }}</td>

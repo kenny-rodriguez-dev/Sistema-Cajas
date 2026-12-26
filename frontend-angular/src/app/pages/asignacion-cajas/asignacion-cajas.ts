@@ -10,17 +10,13 @@ import { CajaDetalle, CajeroAsignado, UsuarioLista } from '../../models/modelos'
     templateUrl: './asignacion-cajas.html',
 })
 export class AsignacionCajas {
-    // El nombre dice exactamente qué hace. Imposible confundirlo
-    // con "Caja", que es la pantalla del cajero.
-
     private turnosService = inject(TurnosService);
     private usuariosService = inject(UsuariosService);
 
     cajas = signal<CajaDetalle[]>([]);
     cajeros = signal<UsuarioLista[]>([]);
+    // Cajero elegido en cada caja, según el id de la caja.
     seleccion = signal<Record<number, number>>({});
-    // Un desplegable por caja: la elección de cada uno,
-    // indexada por el id de la caja.
 
     mensaje = signal<string | null>(null);
     error = signal<string | null>(null);
@@ -60,8 +56,6 @@ export class AsignacionCajas {
     elegir(cajaId: number, evento: Event): void {
         const valor = Number((evento.target as HTMLSelectElement).value);
         this.seleccion.update((actual) => ({ ...actual, [cajaId]: valor }));
-        // update recibe el valor anterior y devuelve el nuevo:
-        // cambio una caja y conservo las demás.
     }
 
     private ejecutar(accion: Observable<{ mensaje: string }>): void {

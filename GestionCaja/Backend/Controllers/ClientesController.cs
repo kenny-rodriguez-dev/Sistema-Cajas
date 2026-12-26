@@ -28,53 +28,37 @@ public class ClientesController : ControllerBase
         ReferenciaDireccion = c.ReferenciaDireccion,
         Activo = c.Activo
     };
-    // La conversión en un solo lugar. Antes estaba repetida en
-    // Listar y en ObtenerPorId.
 
-    // ─── LISTAR ────────────────────────────────────────────────
     [HttpGet]
     public async Task<IActionResult> Listar([FromQuery] bool incluirInactivos = false)
     {
-        // /api/clientes                        -> solo activos
-        // /api/clientes?incluirInactivos=true  -> todos
-        // El "= false" hace el parámetro opcional. Quien ya llamaba
-        // sin él sigue recibiendo lo mismo que antes: no rompí a nadie.
+        // Por defecto solo trae los activos. Con ?incluirInactivos=true trae todos.
         var clientes = await _repositorio.ListarAsync(incluirInactivos);
         return Ok(clientes.Select(ADto));
     }
 
-    // ─── BUSCAR POR IDENTIFICACIÓN (NUEVO) ─────────────────────
     [HttpGet("buscar")]
     public async Task<IActionResult> Buscar([FromQuery] string? identificacion)
     {
-        // "Si un usuario cliente ya se registró se debe buscar por
-        //  identificación." Literal del enunciado.
-
+        // Viene por la URL y no en un DTO, por eso lo valido aquí.
         if (string.IsNullOrWhiteSpace(identificacion)
             || identificacion.Length < 10
             || identificacion.Length > 13
             || !identificacion.All(char.IsDigit))
             return BadRequest(new { mensaje = "La identificación debe tener entre 10 y 13 dígitos" });
-        // Valido a mano porque viene por la URL, no en un DTO.
-        // All(char.IsDigit) = "todos los caracteres son dígitos".
 
         var cliente = await _repositorio.BuscarPorIdentificacionAsync(identificacion);
 
         if (cliente is null)
             return NotFound(new { mensaje = "No hay ningún cliente con esa identificación" });
 
+        // También devuelve inactivos, para reactivar al cliente en vez de
+        // registrarlo otra vez.
         return Ok(ADto(cliente));
-        // Devuelve también los inactivos, con su marca. Si el cliente
-        // existió y se dio de baja, el cajero debe saberlo: reactivarlo,
-        // no intentar registrarlo de nuevo y chocar con el 409.
     }
 
-    // ─── OBTENER UNO ───────────────────────────────────────────
+    // Con :int no se confunde "buscar" con un id.
     [HttpGet("{id:int}")]
-    // ═══ :int ES UNA RESTRICCIÓN DE RUTA ═══
-    // Sin ella, /api/clientes/buscar podría confundirse con "el cliente
-    // cuyo id es la palabra buscar". Con :int, esta ruta SOLO acepta
-    // números, y "buscar" cae en la de arriba sin ambigüedad.
     public async Task<IActionResult> ObtenerPorId(int id)
     {
         var cliente = await _repositorio.ObtenerPorIdAsync(id);
@@ -83,7 +67,6 @@ public class ClientesController : ControllerBase
         return Ok(ADto(cliente));
     }
 
-    // ─── CREAR ─────────────────────────────────────────────────
     [HttpPost]
     public async Task<IActionResult> Crear(CrearClienteDto dto)
     {
@@ -113,32 +96,26 @@ public class ClientesController : ControllerBase
         );
     }
 
-    // ─── ACTUALIZAR (NUEVO) ────────────────────────────────────
     [HttpPut("{id:int}")]
-    // PUT: reemplazar los datos de un recurso que ya existe.
-    // POST crea, PUT actualiza, sobre la misma URL base.
     public async Task<IActionResult> Actualizar(int id, ActualizarClienteDto dto)
     {
         var cliente = await _repositorio.ObtenerParaEditarAsync(id);
         if (cliente is null)
             return NotFound(new { mensaje = "Cliente no encontrado" });
 
+        // La identificación no se cambia.
         cliente.Nombres = dto.Nombres;
         cliente.Apellidos = dto.Apellidos;
         cliente.Correo = dto.Correo;
         cliente.Telefono = dto.Telefono;
         cliente.Direccion = dto.Direccion;
         cliente.ReferenciaDireccion = dto.ReferenciaDireccion;
-        // La identificación NO se toca. No está en el DTO.
 
         await _repositorio.GuardarAsync();
-        // Change tracking: EF detecta solas las propiedades que cambiaron
-        // y genera un UPDATE solo con esas columnas.
 
         return Ok(new { mensaje = "Cliente actualizado" });
     }
 
-    // ─── ACTIVAR / DESACTIVAR (NUEVO) ──────────────────────────
     [HttpPost("{id:int}/estado")]
     public async Task<IActionResult> CambiarEstado(int id)
     {
@@ -146,32 +123,24 @@ public class ClientesController : ControllerBase
         if (cliente is null)
             return NotFound(new { mensaje = "Cliente no encontrado" });
 
+        // No se puede desactivar a un cliente con contrato activo, porque seguiría
+        // generando cobros. Primero hay que cancelar el contrato.
         if (cliente.Activo && await _repositorio.TieneContratoActivoAsync(id))
             return Conflict(new
             {
                 mensaje = "No se puede desactivar: el cliente tiene un contrato vigente. Cancélalo primero."
             });
-        // ═══ OTRA SALVAGUARDA ═══
-        // Desactivar a un cliente que paga un servicio lo dejaría
-        // "borrado" con un contrato activo colgando: seguiría generando
-        // cobros a nombre de alguien que ya no aparece en ninguna lista.
-        //
-        // Primero se cancela el contrato, después se da de baja al
-        // cliente. Mismo patrón que "primero se cierra la caja, después
-        // se quita al cajero".
 
         cliente.Activo = !cliente.Activo;
         await _repositorio.GuardarAsync();
 
+        // Eliminación lógica: no se borra, solo cambia de estado.
         return Ok(new
         {
             mensaje = $"Cliente {(cliente.Activo ? "activado" : "desactivado")}"
         });
-        // Esto ES la eliminación lógica que pide el enunciado: la fila
-        // nunca se borra, solo cambia de estado.
     }
 
-    // ─── CARGA MASIVA (sin cambios) ────────────────────────────
     [HttpPost("carga-masiva")]
     public async Task<IActionResult> CargaMasiva(
         IFormFile archivo,

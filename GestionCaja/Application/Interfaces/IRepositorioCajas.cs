@@ -12,7 +12,7 @@ public interface IRepositorioCajas
     Task AsignarAsync(AsignacionCaja asignacion);
     Task<SesionCaja?> ObtenerSesionAbiertaDeUsuarioAsync(int usuarioId);
     Task<bool> HaySesionAbiertaEnCajaAsync(int cajaId);
-    Task<bool> AbrirSesionAsync(SesionCaja sesion);   // false = la base la rechazó
+    Task<bool> AbrirSesionAsync(SesionCaja sesion);  // false si ya había una sesión abierta
     Task CerrarSesionAsync(SesionCaja sesion);
     Task<List<Caja>> ListarDeCajeroAsync(int usuarioId);
     Task QuitarAsignacionAsync(int cajaId, int usuarioId);

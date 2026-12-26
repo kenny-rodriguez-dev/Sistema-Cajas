@@ -24,10 +24,9 @@
                 class="w-full border border-gray-300 rounded px-3 py-2 mb-2" />
 
             @if (formulario.errors?.['noCoinciden'] && formulario.get('confirmacion')?.touched) {
+            <!-- Avisa mientras escribe si las contraseñas no coinciden. -->
             <p class="text-red-600 text-sm mb-2">Las contraseñas no coinciden</p>
             }
-            <!-- El error del GRUPO, mostrado solo cuando el usuario ya
-             tocó el segundo campo. Aparece en vivo mientras escribe. -->
 
             <button type="submit" [disabled]="enviando() || !token"
                 class="w-full bg-blue-600 text-white rounded py-2 font-medium mt-2 disabled:bg-gray-400">

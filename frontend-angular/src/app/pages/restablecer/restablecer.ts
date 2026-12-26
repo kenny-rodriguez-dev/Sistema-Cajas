@@ -6,16 +6,13 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 import { AuthService } from '../../services/auth.service';
 
+// Revisa que las dos contraseñas sean iguales.
 function clavesIguales(grupo: AbstractControl): ValidationErrors | null {
   const a = grupo.get('password')?.value;
   const b = grupo.get('confirmacion')?.value;
   if (!a || !b) return null;
   return a === b ? null : { noCoinciden: true };
 }
-// Otro validador de grupo, como el del dashboard: compara DOS campos.
-// Esta regla existe SOLO en el frontend, y está bien: no es una regla
-// de negocio, es evitar que el usuario se equivoque al teclear.
-// Al backend solo le llega una contraseña.
 
 @Component({
   selector: 'app-restablecer',
@@ -28,15 +25,8 @@ export class Restablecer {
   private router = inject(Router);
   private ruta = inject(ActivatedRoute);
 
+  // El token llega en la URL del enlace.
   token = this.ruta.snapshot.queryParamMap.get('token') ?? '';
-  // Lee ?token=... de la URL.
-  //
-  // "snapshot" = el valor AHORA, una sola vez. Angular también ofrece
-  // un observable para cuando los parámetros cambian sin recargar,
-  // pero aquí el token se lee al entrar y no cambia.
-  //
-  // Fíjate que Angular no necesitó nada como el <Suspense> que puso
-  // Next.js: aquí leer la URL es una operación normal.
 
   listo = signal(false);
   error = signal<string | null>(null);
@@ -44,15 +34,13 @@ export class Restablecer {
 
   formulario = this.fb.nonNullable.group(
     {
+      // Mismas reglas que al crear un usuario.
       password: ['', [
         Validators.required,
         Validators.minLength(8),
         Validators.maxLength(30),
         Validators.pattern(/^(?=.*[0-9])(?=.*[A-Z]).+$/),
       ]],
-      // Las MISMAS reglas que al crear un usuario. Si aquí fueran más
-      // flojas, la recuperación sería la puerta trasera para poner
-      // contraseñas débiles.
       confirmacion: ['', [Validators.required]],
     },
     { validators: clavesIguales }
@@ -84,21 +72,19 @@ export class Restablecer {
       next: () => {
         this.listo.set(true);
         this.enviando.set(false);
+        // Espero 3 segundos y voy al login.
         setTimeout(() => this.router.navigate(['/login']), 3000);
-        // Tres segundos para leer el mensaje, y al login.
       },
       error: (e: HttpErrorResponse) => {
         this.enviando.set(false);
 
         const errores = e.error?.errors;
+        // El error puede venir en una lista o como un solo mensaje.
         this.error.set(
           errores
             ? Object.values(errores as Record<string, string[]>).flat().join(' ')
             : (e.error?.mensaje ?? 'No se pudo restablecer la contraseña')
         );
-        // El 400 viene de dos formas: errores de validación del DTO
-        // (con "errors") o el mensaje del token inválido. .flat()
-        // aplana el array de arrays a uno solo.
       },
     });
   }

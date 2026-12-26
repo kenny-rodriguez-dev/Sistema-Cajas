@@ -2,10 +2,8 @@
 
 public class ErrorFilaDto
 {
+    // Número de fila como se ve en Excel, para encontrar el error rápido.
     public int Fila { get; set; }
-    // El número de fila TAL COMO LO VE EL USUARIO EN EXCEL.
-    // Si le digo "error en el índice 3" tiene que ponerse a contar.
-    // Si le digo "error en la fila 5", abre el archivo y la ve.
 
     public List<string> Errores { get; set; } = new();
 }

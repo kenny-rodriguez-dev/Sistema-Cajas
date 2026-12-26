@@ -11,12 +11,11 @@ public class RepositorioRecuperacion : IRepositorioRecuperacion
 
     public RepositorioRecuperacion(AppDbContext contexto) => _contexto = contexto;
 
+    // Solo usuarios activos y aprobados.
     public async Task<Usuario?> BuscarPorCorreoAsync(string correo) =>
         await _contexto.Usuarios
             .Include(u => u.Rol)
             .FirstOrDefaultAsync(u => u.Correo == correo && u.Activo && u.Aprobado);
-    // Solo usuarios activos y aprobados. Uno pendiente de aprobación
-    // no debería poder recuperar una cuenta que todavía no puede usar.
 
     public async Task InvalidarTokensDeUsuarioAsync(int usuarioId)
     {
@@ -24,13 +23,11 @@ public class RepositorioRecuperacion : IRepositorioRecuperacion
             .Where(t => t.UsuarioId == usuarioId && t.FechaUso == null)
             .ToListAsync();
 
+        // Al pedir un token nuevo, los anteriores dejan de servir.
         foreach (var token in vigentes)
             token.FechaUso = DateTime.UtcNow;
 
         await _contexto.SaveChangesAsync();
-        // Al pedir un token nuevo, los anteriores se queman.
-        // Sin esto, alguien podría acumular cinco tokens válidos
-        // y usarlos más adelante. Solo uno vive a la vez.
     }
 
     public async Task CrearTokenAsync(TokenRecuperacion token)
@@ -39,28 +36,13 @@ public class RepositorioRecuperacion : IRepositorioRecuperacion
         await _contexto.SaveChangesAsync();
     }
 
+    // BCrypt genera un hash distinto cada vez, por eso no puedo buscar por igualdad.
+    // Traigo los vigentes, que son pocos, y los comparo uno por uno.
     public async Task<List<TokenRecuperacion>> ObtenerTokensVigentesAsync() =>
         await _contexto.TokensRecuperacion
             .Include(t => t.Usuario)
             .Where(t => t.FechaUso == null && t.FechaExpiracion > DateTime.UtcNow)
             .ToListAsync();
-    // ═══ POR QUÉ TRAIGO TODOS Y NO BUSCO EL MÍO ═══
-    //
-    // Sería natural escribir: Where(t => t.TokenHash == miHash).
-    // No se puede, y aquí está el motivo:
-    //
-    // BCrypt genera un salt distinto cada vez, así que el mismo token
-    // produce un hash diferente en cada ejecución. Ya lo comprobaste
-    // en la rebanada 2A con los dos hashes distintos de "Admin1234".
-    //
-    // No puedo buscar por igualdad. Tengo que recorrer los vigentes
-    // y probar Verify() contra cada uno.
-    //
-    // ¿Es ineficiente? Un poco. Pero los tokens vigentes en cualquier
-    // momento son unos pocos: duran 15 minutos y cada usuario tiene
-    // uno solo. En un sistema con millones de usuarios se usaría
-    // SHA-256 en vez de BCrypt, que sí permite buscar por igualdad
-    // porque no lleva salt. Es una decisión de escala.
 
     public async Task GuardarAsync() => await _contexto.SaveChangesAsync();
 }

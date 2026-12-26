@@ -29,10 +29,8 @@ export class ClientesLista {
         Validators.required,
         Validators.pattern(/^[0-9]{10,13}$/),
     ]);
-    // ═══ UN FormControl SUELTO, SIN GRUPO ═══
-    // Para un solo campo no hace falta armar un FormGroup.
-    // En la plantilla se enlaza con [formControl] en vez de formControlName.
 
+    // Sin identificación, porque no se edita.
     edicion = this.fb.nonNullable.group({
         nombres: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(50)]],
         apellidos: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(50)]],
@@ -43,7 +41,6 @@ export class ClientesLista {
         ]],
         direccion: ['', [Validators.required, Validators.minLength(20), Validators.maxLength(100)]],
         referenciaDireccion: ['', [Validators.required, Validators.minLength(20), Validators.maxLength(100)]],
-        // Sin identificación: igual que el DTO del backend.
     });
 
     campos = [
@@ -92,10 +89,9 @@ export class ClientesLista {
         this.servicio.buscar(this.busqueda.value.trim()).subscribe({
             next: (c) => this.encontrado.set(c),
             error: (e: HttpErrorResponse) => {
+                // El 404 no es un fallo: significa que el cliente no está registrado.
                 if (e.status === 404) { this.noExiste.set(true); return; }
                 this.error.set(e.error?.mensaje ?? 'No se pudo realizar la búsqueda');
-                // En Angular, un 404 cae en "error". Aquí no es un fallo:
-                // es la respuesta "no existe", así que la trato aparte.
             },
         });
     }
@@ -103,6 +99,7 @@ export class ClientesLista {
     empezarEdicion(c: Cliente): void {
         this.limpiar();
         this.editando.set(c);
+        // Carga los datos y quita los errores anteriores.
         this.edicion.reset({
             nombres: c.nombres,
             apellidos: c.apellidos,
@@ -111,8 +108,6 @@ export class ClientesLista {
             direccion: c.direccion,
             referenciaDireccion: c.referenciaDireccion,
         });
-        // reset() con valores: carga los datos Y limpia el estado "tocado".
-        // Así el formulario no aparece con errores rojos de antes.
         window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -189,8 +184,8 @@ export class ClientesLista {
             },
             error: (e: HttpErrorResponse) => {
                 this.ocupado.set(false);
+                // Por ejemplo, cuando tiene un contrato vigente.
                 this.error.set(e.error?.mensaje ?? 'No se pudo cambiar el estado');
-                // Aquí llega "tiene un contrato vigente".
             },
         });
     }

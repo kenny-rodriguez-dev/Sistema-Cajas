@@ -1,6 +1,4 @@
-// Las mismas formas de datos que en React, solo que aquí uso
-// "interface" en vez de "type". En TypeScript son casi equivalentes;
-// en Angular la convención es interface.
+// Datos que envía y recibe la API.
 
 export interface RespuestaLogin {
     token: string;
@@ -20,7 +18,7 @@ export interface OpcionMenu {
     ruta: string;
 }
 
-export interface BienvenidaDto {   // ← antes decía "Bienvenida"
+export interface BienvenidaDto {
     username: string;
     rol: string;
     correo: string;
@@ -29,10 +27,7 @@ export interface BienvenidaDto {   // ← antes decía "Bienvenida"
     descripcionTurnos: string;
     usuariosPendientesAprobacion: number | null;
 }
-// El sufijo Dto deja claro que es una forma de datos que viene de la
-// API, no un componente. Y es el mismo nombre que la clase de C#,
-// así que las dos puntas del sistema hablan igual.
-// ─── CLIENTES ───
+// Clientes
 export interface CrearClienteDto {
     nombres: string;
     apellidos: string;
@@ -43,9 +38,9 @@ export interface CrearClienteDto {
     referenciaDireccion: string;
 }
 
-// ─── CARGA MASIVA ───
+// Carga masiva
 export interface ErrorFila {
-    fila: number;          // el número de fila tal como se ve en Excel
+    fila: number;  // como se ve en Excel
     errores: string[];
 }
 
@@ -57,7 +52,7 @@ export interface ResultadoCarga {
     mensaje: string;
 }
 
-// ─── USUARIOS ───
+// Usuarios
 export interface UsuarioLista {
     id: number;
     username: string;
@@ -79,7 +74,7 @@ export interface CrearUsuarioDto {
     rolId: number;
 }
 
-// ─── DASHBOARD ───
+// Dashboard
 export interface IndicadoresUsuarios {
     total: number;
     activos: number;
@@ -109,7 +104,7 @@ export interface DashboardDto {
     contratosActivos: number;
 }
 
-// ─── TURNOS Y CAJAS ───
+// Turnos y cajas
 export interface CajaLista {
     id: number;
     nombre: string;
@@ -124,21 +119,19 @@ export interface CajaDetalle extends CajaLista {
     cajerosAsignados: CajeroAsignado[];
     ocupadaPor: string | null;
 }
-// "extends" hereda id y nombre de CajaLista y agrega lo demás.
-// La pantalla de turnos sigue usando CajaLista sin enterarse del cambio.
 
 export interface TipoAtencion {
     id: number;
-    codigo: string;        // "AC", "PS"
+    codigo: string;  // AC, PS
     descripcion: string;
 }
 
 export interface Turno {
     id: number;
-    codigo: string;        // "AC0001"
+    codigo: string;  // AC0001
     tipoAtencion: string;
     caja: string;
-    estado: string;        // PEN | ATE | CAN
+    estado: string;  // PEN, ATE o CAN
     fechaHoraEmision: string;
     atendidoPor: string | null;
 }
@@ -151,7 +144,7 @@ export interface MiCaja {
 }
 
 export interface MisCajasRespuesta {
-    miSesionCajaId: number | null;   // null = no tengo ninguna abierta
+    miSesionCajaId: number | null;  // null si no tengo ninguna abierta
     cajas: MiCaja[];
 }
 
@@ -159,17 +152,11 @@ export interface Cliente extends CrearClienteDto {
     id: number;
     activo: boolean;
 }
-// Hereda los siete campos de CrearClienteDto y agrega dos.
 
+// Igual que CrearClienteDto, pero sin la identificación.
 export type ActualizarClienteDto = Omit<CrearClienteDto, 'identificacion'>;
-// "Todo lo de CrearClienteDto menos la identificación".
-// Es un "type" y no una "interface" porque Omit produce un tipo
-// calculado, y las interfaces no pueden declararse así.
 
-// ─── ATENCIÓN AL CLIENTE ───
-// Todos con sufijo Dto: la lección de "Bienvenida". Así ningún nombre
-// choca con un componente, ni hoy ni cuando crees uno nuevo.
-
+// Atención al cliente
 export interface ServicioDto {
     id: number;
     nombre: string;

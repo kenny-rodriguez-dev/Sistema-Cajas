@@ -18,7 +18,6 @@ public class RepositorioUsuarios : IRepositorioUsuarios
     public async Task<Usuario?> ObtenerPorUsernameAsync(string username) =>
         await _contexto.Usuarios.Include(u => u.Rol)
             .FirstOrDefaultAsync(u => u.Username == username);
-    // NUEVO. Lo necesita el login para dejar de usar el DbContext directo.
 
     public async Task<List<Usuario>> ListarAsync() =>
         await _contexto.Usuarios.Include(u => u.Rol)

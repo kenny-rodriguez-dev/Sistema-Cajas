@@ -12,8 +12,6 @@ import { Cliente, ContratoDto, FormaPagoDto, PagoDto, ServicioDto } from '../../
 @Component({
     selector: 'app-atencion',
     imports: [RouterLink, DatePipe, CurrencyPipe],
-    // CurrencyPipe: el "| currency" de la plantilla. Formatea dinero
-    // con símbolo y dos decimales sin que lo escribas a mano.
     templateUrl: './atencion.html',
 })
 export class Atencion {
@@ -32,12 +30,7 @@ export class Atencion {
     contratos = signal<ContratoDto[]>([]);
     pagos = signal<PagoDto[]>([]);
 
-    // ═══ SIGNALS EN VEZ DE REACTIVE FORMS ═══
-    // Son seis campos sueltos, cada uno en un panel distinto, y casi sin
-    // reglas: la validación de verdad la hace el backend. Un FormGroup por
-    // cada panel sería más estructura que ayuda.
-    // Reactive Forms rinde cuando hay muchas reglas sobre un mismo
-    // formulario, como en Nuevo cliente. Aquí un signal alcanza.
+    // Uso signals porque son pocos campos y casi no tienen validación.
     nuevoServicio = signal(0);
     nuevaForma = signal(0);
     meses = signal(12);
@@ -49,18 +42,14 @@ export class Atencion {
     error = signal<string | null>(null);
     ocupado = signal(false);
 
-    // ═══ TRES computed ENCADENADOS, UNO DE ELLOS CON LA ENTRADA DEL USUARIO ═══
     contratoActivo = computed(() =>
         this.contratos().find((c) => c.estado === 'VIG' || c.estado === 'REN') ?? null
     );
 
     periodosPagados = computed(() => new Set(this.pagos().map((p) => p.periodo)));
 
+    // Revisa si el mes elegido ya está pagado.
     periodoYaPagado = computed(() => this.periodosPagados().has(this.periodo()));
-    // Este depende de lo que el usuario elige en el selector de mes.
-    // Cambia el mes y el aviso de "ya pagado" aparece o desaparece solo,
-    // sin un solo manejador de eventos. Aquí se ve por qué periodo
-    // tenía que ser un signal: un control de formulario no avisaría.
 
     servicioElegido = computed(() =>
         this.servicios().find((s) => s.id === this.nuevoServicio()) ?? null
@@ -81,7 +70,7 @@ export class Atencion {
         });
     }
 
-    // Dos ayudantes para leer lo que escribe el usuario en la plantilla.
+    // Leen lo que escribe el usuario.
     texto(e: Event): string {
         return (e.target as HTMLInputElement).value;
     }

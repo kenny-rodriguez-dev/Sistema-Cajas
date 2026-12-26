@@ -10,10 +10,6 @@ using Backend.OpenApi;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// ╔═══════════════════════════════════════════════════════════╗
-// ║  MITAD 1: REGISTRO                                        ║
-// ╚═══════════════════════════════════════════════════════════╝
-
 builder.Services.AddControllers();
 
 builder.Services.AddOpenApi(opciones =>
@@ -27,23 +23,21 @@ builder.Services.AddOpenApi(opciones =>
             Description = "API para la gestión de caja de una empresa de servicios de internet."
         };
         return Task.CompletedTask;
-        // Un transformador en línea: pone título y descripción al documento.
     });
 
     opciones.AddDocumentTransformer<TransformadorSeguridadBearer>();
-    // El nuestro, con el esquema de seguridad.
 });
 
 builder.Services.AddDbContext<AppDbContext>(opciones =>
     opciones.UseSqlServer(builder.Configuration.GetConnectionString("BaseDeDatos")));
 
-// ─── Servicios ───
+// Servicios
 builder.Services.AddScoped<ServicioDeTokens>();
 builder.Services.AddScoped<IServicioRecuperacion, ServicioRecuperacion>();
 builder.Services.AddScoped<ILectorClientesArchivo, LectorClientesExcel>();
 builder.Services.AddScoped<ILectorUsuariosArchivo, LectorUsuariosExcel>();
 
-// ─── Repositorios: uno por área del negocio ───
+// Repositorios
 builder.Services.AddScoped<IRepositorioClientes, RepositorioClientes>();
 builder.Services.AddScoped<IRepositorioUsuarios, RepositorioUsuarios>();
 builder.Services.AddScoped<IRepositorioCajas, RepositorioCajas>();
@@ -53,10 +47,8 @@ builder.Services.AddScoped<IRepositorioPagos, RepositorioPagos>();
 builder.Services.AddScoped<IRepositorioDashboard, RepositorioDashboard>();
 builder.Services.AddScoped<IRepositorioRecuperacion, RepositorioRecuperacion>();
 builder.Services.AddScoped<IRepositorioSesiones, RepositorioSesiones>();
-// Cada línea: "cuando alguien pida la interfaz, entrégale esta clase".
-// Es el único lugar del sistema donde contrato e implementación se tocan.
 
-// ─── Autenticación ───
+// Autenticación con JWT
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(opciones =>
     {
@@ -77,14 +69,7 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
         {
             OnTokenValidated = async contexto =>
             {
-                // ═══ SE EJECUTA DESPUÉS DE QUE LA FIRMA SEA VÁLIDA ═══
-                // Hasta aquí .NET ya comprobó que el token es auténtico
-                // y no venció. Esto agrega UNA pregunta más: ¿la sesión
-                // sigue viva en la base de datos?
-                //
-                // Es el guardia del concierto que por fin tiene una lista
-                // de a quién echaron.
-
+                // Además de la firma y el vencimiento, reviso que la sesión siga abierta.
                 var jti = contexto.Principal?.FindFirst("jti")?.Value;
 
                 if (jti is null)
@@ -95,23 +80,16 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 
                 var sesiones = contexto.HttpContext.RequestServices
                     .GetRequiredService<IRepositorioSesiones>();
-                // Aquí no hay constructor donde pedir la dependencia:
-                // es una función suelta. Así que se le pide al proveedor
-                // de servicios de la petición actual. Devuelve el mismo
-                // repositorio (y el mismo DbContext) que usará el controlador.
 
                 if (!await sesiones.EstaActivaAsync(jti, DateTime.UtcNow))
                     contexto.Fail("La sesión fue cerrada");
-                // Fail = la autenticación falla, aunque la firma sea perfecta.
-                // La petición recibe 401, y el interceptor de tus dos
-                // frontends manda al usuario al login solo.
             }
         };
     });
 
 builder.Services.AddAuthorization();
 
-// ─── CORS ───
+// CORS
 var origenesPermitidos = builder.Configuration
     .GetSection("Cors:OrigenesPermitidos")
     .Get<string[]>() ?? [];
@@ -129,13 +107,9 @@ builder.Services.AddCors(opciones =>
     });
 });
 
-// ╔═══════════════════════════════════════════════════════════╗
-// ║  LA FRONTERA                                              ║
-// ╚═══════════════════════════════════════════════════════════╝
-
 var app = builder.Build();
 
-// ─── Migraciones y siembra ───
+// Aplica las migraciones y crea los datos de prueba.
 using (var alcance = app.Services.CreateScope())
 {
     var contexto = alcance.ServiceProvider.GetRequiredService<AppDbContext>();
@@ -143,30 +117,20 @@ using (var alcance = app.Services.CreateScope())
     await SembradorDeDatos.SembrarAsync(contexto);
 }
 
-// ╔═══════════════════════════════════════════════════════════╗
-// ║  MITAD 2: LA TUBERÍA                                      ║
-// ╚═══════════════════════════════════════════════════════════╝
-
+// Swagger solo en desarrollo, para no mostrar los endpoints en producción.
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
-    // El documento en texto: /openapi/v1.json
 
     app.UseSwaggerUI(opciones =>
     {
         opciones.SwaggerEndpoint("/openapi/v1.json", "Gestión de Caja API v1");
-        // Le dice a la pantalla de dónde leer el documento.
 
         opciones.DocumentTitle = "Gestión de Caja - API";
 
+        // Guarda el token aunque se recargue la página.
         opciones.EnablePersistAuthorization();
-        // Guarda el token en el navegador: si recargas la página, no
-        // tienes que volver a pegarlo.
     });
-    // ═══ SOLO EN DESARROLLO, A PROPÓSITO ═══
-    // Swagger es un mapa completo de tu API: cada endpoint, cada campo,
-    // cada respuesta. En producción, publicarlo es regalarle a un
-    // atacante el plano del edificio.
 }
 
 app.UseCors(PoliticaCors);

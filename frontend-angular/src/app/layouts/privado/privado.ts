@@ -36,10 +36,9 @@ export class Privado {
 
     salir(): void {
         if (this.saliendo()) return;
-        // Evita que un doble clic mande dos peticiones de logout.
+        // Evita enviar dos veces el logout con un doble clic.
         this.saliendo.set(true);
 
         this.auth.logout().subscribe(() => this.router.navigate(['/login']));
-        // ↑ El .subscribe() es lo que dispara todo. Sin él, nada.
     }
 }

@@ -23,16 +23,12 @@ export default function RecuperarPage() {
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ correo }),
             });
-            // fetch normal y no apiFetch: no hay token que adjuntar.
-            // Igual que en el login.
 
             if (!r.ok) { setError('No se pudo procesar la solicitud'); return; }
 
+            // Muestro el mismo mensaje exista o no el correo, para no revelar
+            // qué cuentas hay registradas.
             setEnviado(true);
-            // Muestro el mensaje de éxito SIEMPRE que la petición funcione,
-            // exista o no el correo. Es la misma decisión del backend,
-            // reflejada en la interfaz: si aquí dijera "correo no encontrado",
-            // habría tirado por la borda toda la protección del servidor.
         } catch {
             setError('No se pudo conectar con el servidor');
         } finally {

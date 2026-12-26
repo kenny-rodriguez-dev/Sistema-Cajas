@@ -18,7 +18,7 @@ AS
 BEGIN
     SET NOCOUNT ON;
 
-    -- ══ CONJUNTO 1: indicadores de usuarios ══
+    -- Usuarios
     SELECT
         COUNT(*)                                                   AS Total,
         SUM(CASE WHEN u.Activo = 1 THEN 1 ELSE 0 END)             AS Activos,
@@ -30,7 +30,7 @@ BEGIN
     FROM Usuarios u
     INNER JOIN Roles r ON r.Id = u.RolId;
 
-    -- ══ CONJUNTO 2: una fila por caja ══
+    -- Cajas
     SELECT
         c.Nombre AS Caja,
         (SELECT COUNT(*) FROM AsignacionesCaja WHERE CajaId = c.Id) AS CajerosAsignados,
@@ -44,7 +44,7 @@ BEGIN
     WHERE c.Activo = 1
     ORDER BY c.Nombre;
 
-    -- ══ CONJUNTO 3: totales del periodo ══
+    -- Totales del periodo
     SELECT
         (SELECT COUNT(*) FROM Turnos
           WHERE FechaHoraEmision BETWEEN @Desde AND @Hasta)          AS TurnosEmitidos,

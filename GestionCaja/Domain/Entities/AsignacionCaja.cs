@@ -1,8 +1,6 @@
 ﻿namespace Domain.Entities;
 
-// Es la tabla "usercash" del diagrama original.
-// Mismo patrón que OpcionMenuRol: llave primaria compuesta,
-// dos llaves foráneas, y nada más. Ya conoces el molde.
+// Qué cajeros pueden usar cada caja.
 public class AsignacionCaja
 {
     public int CajaId { get; set; }

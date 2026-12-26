@@ -32,7 +32,7 @@ public class AppDbContext : DbContext
 
     protected override void OnModelCreating(ModelBuilder modelo)
     {
-        // ─── CLIENTE ───
+        // Cliente
         modelo.Entity<Cliente>(entidad =>
         {
             entidad.Property(c => c.Identificacion).HasMaxLength(13).IsRequired();
@@ -45,7 +45,7 @@ public class AppDbContext : DbContext
             entidad.Property(c => c.ReferenciaDireccion).HasMaxLength(100).IsRequired();
         });
 
-        // ─── ROL ───
+        // Rol
         modelo.Entity<Rol>(entidad =>
         {
             entidad.Property(r => r.Nombre).HasMaxLength(50).IsRequired();
@@ -57,7 +57,7 @@ public class AppDbContext : DbContext
             );
         });
 
-        // ─── USUARIO ───
+        // Usuario
         modelo.Entity<Usuario>(entidad =>
         {
             entidad.Property(u => u.Username).HasMaxLength(20).IsRequired();
@@ -68,7 +68,7 @@ public class AppDbContext : DbContext
                    .HasForeignKey(u => u.RolId).OnDelete(DeleteBehavior.Restrict);
         });
 
-        // ─── MENÚ ───
+        // Menú
         modelo.Entity<OpcionMenu>(entidad =>
         {
             entidad.Property(o => o.Etiqueta).HasMaxLength(50).IsRequired();
@@ -103,7 +103,7 @@ public class AppDbContext : DbContext
             );
         });
 
-        // ─── CAJA ───
+        // Caja
         modelo.Entity<Caja>(entidad =>
         {
             entidad.Property(c => c.Nombre).HasMaxLength(50).IsRequired();
@@ -128,12 +128,10 @@ public class AppDbContext : DbContext
             entidad.HasIndex(s => s.UsuarioId).IsUnique().HasFilter("[FechaCierre] IS NULL");
         });
 
-        // ─── TIPO DE ATENCIÓN ───
+        // Tipo de atención
         modelo.Entity<TipoAtencion>(entidad =>
         {
             entidad.Property(t => t.Codigo).HasMaxLength(2).IsRequired().IsFixedLength();
-            // IsFixedLength = CHAR(2) en vez de VARCHAR(2).
-            // Cuando el largo SIEMPRE es el mismo, CHAR es más eficiente.
 
             entidad.HasIndex(t => t.Codigo).IsUnique();
             entidad.Property(t => t.Descripcion).HasMaxLength(100).IsRequired();
@@ -142,39 +140,32 @@ public class AppDbContext : DbContext
                 new TipoAtencion { Id = 1, Codigo = "AC", Descripcion = "Atención al cliente", Activo = true },
                 new TipoAtencion { Id = 2, Codigo = "PS", Descripcion = "Pago de servicio", Activo = true }
             );
-            // Son los dos ejemplos literales del enunciado.
         });
 
-        // ─── CONTADOR ───
+        // Contador de turnos
         modelo.Entity<ContadorTurno>(entidad =>
         {
+            // Un contador por tipo y por día.
             entidad.HasKey(x => new { x.TipoAtencionId, x.Fecha });
-            // Llave compuesta: un contador por tipo y por día.
-            // Así "AC" y "PS" numeran independiente, y ambos
-            // se reinician mañana.
 
             entidad.HasOne(x => x.TipoAtencion).WithMany().HasForeignKey(x => x.TipoAtencionId);
         });
 
-        // ─── TURNO ───
+        // Turno
         modelo.Entity<Turno>(entidad =>
         {
             entidad.Property(t => t.Codigo).HasMaxLength(6).IsRequired().IsFixedLength();
-            // Exactamente 6: "AC0001".
 
+            // No puede haber dos turnos con el mismo código el mismo día.
             entidad.HasIndex(t => new { t.Codigo, t.Fecha }).IsUnique();
-            // Red de seguridad: aunque el stored procedure falle,
-            // no puede haber dos turnos con el mismo código el mismo día.
 
             entidad.Property(t => t.Estado).HasMaxLength(3).IsRequired().IsFixedLength();
 
+            // Solo acepta estos estados.
             entidad.ToTable(t => t.HasCheckConstraint(
                 "CK_Turno_Estado",
                 "[Estado] IN ('PEN','ATE','CAN')"
             ));
-            // RESTRICCIÓN CHECK: la base rechaza cualquier otro valor.
-            // Es lo que reemplaza a la tabla de catálogo: garantiza los
-            // valores válidos sin necesidad de un JOIN.
 
             entidad.HasOne(t => t.TipoAtencion).WithMany(ta => ta.Turnos)
                    .HasForeignKey(t => t.TipoAtencionId).OnDelete(DeleteBehavior.Restrict);
@@ -182,6 +173,7 @@ public class AppDbContext : DbContext
             entidad.HasOne(t => t.Caja).WithMany(c => c.Turnos)
                    .HasForeignKey(t => t.CajaId).OnDelete(DeleteBehavior.Restrict);
 
+            // Hay tres relaciones con Usuario, por eso las escribo una por una.
             entidad.HasOne(t => t.Cliente).WithMany()
                    .HasForeignKey(t => t.ClienteId).OnDelete(DeleteBehavior.Restrict);
 
@@ -190,32 +182,24 @@ public class AppDbContext : DbContext
 
             entidad.HasOne(t => t.AsignadoPorUsuario).WithMany()
                    .HasForeignKey(t => t.AsignadoPorUsuarioId).OnDelete(DeleteBehavior.Restrict);
-            // Tres relaciones distintas hacia Usuario desde la misma tabla.
-            // Por eso hay que escribirlas explícitas: EF no puede adivinar
-            // cuál llave foránea corresponde a cuál navegación.
         });
 
-        // ─── SERVICIO ───
+        // Servicio
         modelo.Entity<Servicio>(entidad =>
         {
             entidad.Property(s => s.Nombre).HasMaxLength(100).IsRequired();
             entidad.Property(s => s.Descripcion).HasMaxLength(150).IsRequired();
 
             entidad.Property(s => s.Precio).HasPrecision(10, 2);
-            // 10 dígitos en total, 2 después del punto.
-            // Sin esto, EF crea el campo como decimal(18,2) por defecto,
-            // que funciona pero es más grande de lo necesario.
 
             entidad.HasData(
                 new Servicio { Id = 1, Nombre = "Internet Básico", Descripcion = "Plan hogar de entrada", VelocidadMbps = 50, Precio = 20.00m, Activo = true },
                 new Servicio { Id = 2, Nombre = "Internet Plus", Descripcion = "Plan hogar intermedio", VelocidadMbps = 100, Precio = 30.00m, Activo = true },
                 new Servicio { Id = 3, Nombre = "Internet Premium", Descripcion = "Plan hogar de alta velocidad", VelocidadMbps = 200, Precio = 45.00m, Activo = true }
             );
-            // La "m" al final del número le dice a C# que es decimal.
-            // Sin ella lo interpretaría como double y no compilaría.
         });
 
-        // ─── EQUIPO ───
+        // Equipo
         modelo.Entity<Equipo>(entidad =>
         {
             entidad.Property(e => e.Nombre).HasMaxLength(50).IsRequired();
@@ -230,7 +214,7 @@ public class AppDbContext : DbContext
             );
         });
 
-        // ─── FORMA DE PAGO ───
+        // Forma de pago
         modelo.Entity<FormaPago>(entidad =>
         {
             entidad.Property(f => f.Descripcion).HasMaxLength(50).IsRequired();
@@ -241,7 +225,7 @@ public class AppDbContext : DbContext
             );
         });
 
-        // ─── CONTRATO ───
+        // Contrato
         modelo.Entity<Contrato>(entidad =>
         {
             entidad.Property(c => c.Estado).HasMaxLength(3).IsRequired().IsFixedLength();
@@ -251,19 +235,11 @@ public class AppDbContext : DbContext
                 "[Estado] IN ('VIG','SUS','REN','CAN')"
             ));
 
+            // Un cliente solo puede tener un contrato activo. El filtro deja fuera
+            // los sustituidos y cancelados.
             entidad.HasIndex(c => c.ClienteId)
                    .IsUnique()
                    .HasFilter("[Estado] IN ('VIG','REN')");
-            // ═══ EL MISMO TRUCO DE LA REBANADA 4A ═══
-            //
-            // Índice único filtrado: un cliente NO puede tener dos
-            // contratos activos a la vez. Los sustituidos y cancelados
-            // no cuentan, porque el filtro los excluye.
-            //
-            // Y como en la sesión de caja, esto es lo que hace que la
-            // regla se cumpla de verdad: dos cajeros contratando para
-            // el mismo cliente en el mismo instante no pueden crear
-            // dos contratos vigentes. SQL Server lo impide.
 
             entidad.HasOne(c => c.Cliente).WithMany()
                    .HasForeignKey(c => c.ClienteId).OnDelete(DeleteBehavior.Restrict);
@@ -277,44 +253,36 @@ public class AppDbContext : DbContext
             entidad.HasOne(c => c.CreadoPorUsuario).WithMany()
                    .HasForeignKey(c => c.CreadoPorUsuarioId).OnDelete(DeleteBehavior.Restrict);
 
+            // Apunta a la misma tabla, al contrato anterior.
             entidad.HasOne(c => c.ContratoAnterior).WithMany()
                    .HasForeignKey(c => c.ContratoAnteriorId).OnDelete(DeleteBehavior.Restrict);
-            // La relación consigo misma. EF la maneja igual que
-            // cualquier otra, solo que ambos extremos son la misma tabla.
         });
 
-        // ─── TOKEN DE RECUPERACIÓN ───
+        // Token de recuperación
         modelo.Entity<TokenRecuperacion>(entidad =>
         {
             entidad.Property(t => t.TokenHash).HasMaxLength(100).IsRequired();
 
+            // Índice para encontrar el token más rápido.
             entidad.HasIndex(t => t.TokenHash);
-            // Índice normal, NO único: voy a buscar por este campo
-            // en cada intento de restablecer, y sin índice sería un
-            // recorrido completo de la tabla.
 
+            // Si se borra el usuario, se borran sus tokens.
             entidad.HasOne(t => t.Usuario).WithMany()
                    .HasForeignKey(t => t.UsuarioId)
                    .OnDelete(DeleteBehavior.Cascade);
-            // Cascade aquí SÍ tiene sentido, al revés que en el resto
-            // del proyecto: si se borrara un usuario, sus tokens de
-            // recuperación no le sirven a nadie. No son historial.
         });
 
-        // ─── PAGO ───
+        // Pago
         modelo.Entity<Pago>(entidad =>
         {
             entidad.Property(p => p.Periodo).HasMaxLength(7).IsFixedLength().IsRequired();
-            // CHAR(7): el largo siempre es el mismo.
 
             entidad.Property(p => p.Monto).HasPrecision(10, 2);
 
+            // Un solo pago por cliente y por mes, aunque dos cajeros cobren a la vez.
             entidad.HasIndex(p => new { p.ClienteId, p.Periodo }).IsUnique();
-            // ═══ UN MES, UN PAGO, POR CLIENTE ═══
-            // Capa 4. Aunque dos cajeros cobren el mismo mes al mismo
-            // cliente en el mismo instante, SQL Server deja entrar solo
-            // a uno. El mismo patrón de la sesión de caja.
 
+            // No se puede borrar nada que tenga pagos.
             entidad.HasOne(p => p.Cliente).WithMany()
                    .HasForeignKey(p => p.ClienteId).OnDelete(DeleteBehavior.Restrict);
             entidad.HasOne(p => p.Contrato).WithMany()
@@ -323,21 +291,15 @@ public class AppDbContext : DbContext
                    .HasForeignKey(p => p.FormaPagoId).OnDelete(DeleteBehavior.Restrict);
             entidad.HasOne(p => p.RegistradoPorUsuario).WithMany()
                    .HasForeignKey(p => p.RegistradoPorUsuarioId).OnDelete(DeleteBehavior.Restrict);
-            // Restrict en todas: un pago es historia financiera.
-            // Nada puede borrarse si arrastra pagos con él.
         });
 
-        // ─── SESIÓN DE USUARIO ───
+        // Sesión de usuario
         modelo.Entity<SesionUsuario>(entidad =>
         {
             entidad.Property(s => s.Jti).HasMaxLength(36).IsFixedLength().IsRequired();
-            // Un Guid en texto siempre mide 36: "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx".
 
+            // Se consulta en cada petición, por eso lleva índice.
             entidad.HasIndex(s => s.Jti).IsUnique();
-            // ═══ ESTE ÍNDICE ES EL QUE PAGA LA CUENTA ═══
-            // Se consulta en CADA petición autenticada. Sin índice sería
-            // recorrer la tabla entera cada vez; con índice único,
-            // SQL Server va directo a la fila.
 
             entidad.Property(s => s.MotivoCierre).HasMaxLength(30);
 
@@ -347,36 +309,24 @@ public class AppDbContext : DbContext
     }
     protected override void ConfigureConventions(ModelConfigurationBuilder configuracion)
     {
+        // Todas las fechas se guardan y se leen en UTC.
         configuracion.Properties<DateTime>().HaveConversion<ConvertidorFechaUtc>();
         configuracion.Properties<DateTime?>().HaveConversion<ConvertidorFechaUtcNullable>();
-        // "Para TODA propiedad DateTime del sistema, aplica este convertidor."
-        //
-        // Una convención global: no hay que acordarse de configurarlo
-        // entidad por entidad. Todas las fechas nuevas que agregues en
-        // el futuro quedan cubiertas automáticamente.
     }
 }
-
-// ═══════════════════════════════════════════════════════════════
-//   Los convertidores van FUERA de la clase, en el mismo archivo
-// ═══════════════════════════════════════════════════════════════
 
 public class ConvertidorFechaUtc : ValueConverter<DateTime, DateTime>
 {
     public ConvertidorFechaUtc() : base(
         fecha => fecha.ToUniversalTime(),
-        // ↑ AL GUARDAR: asegúrate de que va en hora universal
 
+        // SQL Server no guarda si la fecha es UTC, por eso la marco al leerla.
         fecha => DateTime.SpecifyKind(fecha, DateTimeKind.Utc)
-        // ↑ AL LEER: márcala como Utc.
-        //
-        // SpecifyKind NO cambia la hora. Solo le pega la etiqueta que
-        // SQL Server no pudo guardar. Es decirle a .NET: "esta hora que
-        // acabas de leer, créeme, ya está en UTC".
     )
     { }
 }
 
+// Lo mismo para las fechas que pueden ser null.
 public class ConvertidorFechaUtcNullable : ValueConverter<DateTime?, DateTime?>
 {
     public ConvertidorFechaUtcNullable() : base(
@@ -384,6 +334,4 @@ public class ConvertidorFechaUtcNullable : ValueConverter<DateTime?, DateTime?>
         fecha => fecha.HasValue ? DateTime.SpecifyKind(fecha.Value, DateTimeKind.Utc) : fecha
     )
     { }
-    // Uno aparte para las fechas que aceptan null (FechaCierre,
-    // FechaCancelacion). El "?" las hace un tipo distinto para C#.
 }

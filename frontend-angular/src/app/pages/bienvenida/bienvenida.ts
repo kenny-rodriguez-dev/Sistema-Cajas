@@ -2,13 +2,10 @@ import { Component, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { DashboardService } from '../../services/dashboard.service';
 import { BienvenidaDto } from '../../models/modelos';
-// Ahora el import y la clase tienen nombres distintos: no chocan.
 
 @Component({
   selector: 'app-bienvenida',
   imports: [DatePipe],
-  // DatePipe es el "|date" de la plantilla. Como el componente es
-  // standalone, hay que importarlo aquí explícitamente.
   templateUrl: './bienvenida.html',
 })
 export class Bienvenida {

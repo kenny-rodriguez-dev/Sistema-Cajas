@@ -1,20 +1,12 @@
 ﻿using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.OpenApi;
 using Microsoft.OpenApi;
-// En .NET 10 es "Microsoft.OpenApi" a secas.
-// En .NET 9 era "Microsoft.OpenApi.Models": si copias un tutorial
-// viejo, ese using es lo primero que falla.
 
 namespace Backend.OpenApi;
 
-// Un "transformador de documento": código que modifica el documento
-// OpenAPI después de que .NET lo genera. Aquí le agrega la información
-// de que la API usa tokens Bearer.
+// Agrega el botón Authorize a Swagger para poder enviar el token.
 internal sealed class TransformadorSeguridadBearer(
     IAuthenticationSchemeProvider proveedorEsquemas) : IOpenApiDocumentTransformer
-// Ese paréntesis después del nombre es un CONSTRUCTOR PRIMARIO (C# 12).
-// Es la forma corta de pedir una dependencia: equivale a declarar el
-// campo, el constructor y la asignación, todo en una línea.
 {
     public async Task TransformAsync(
         OpenApiDocument documento,
@@ -23,12 +15,10 @@ internal sealed class TransformadorSeguridadBearer(
     {
         var esquemas = await proveedorEsquemas.GetAllSchemesAsync();
 
+        // Solo si la autenticación JWT está registrada.
         if (!esquemas.Any(e => e.Name == "Bearer"))
             return;
-        // Solo actúa si la autenticación JWT está registrada.
-        // "Bearer" es el nombre que le puso AddJwtBearer en Program.cs.
 
-        // ─── 1. Declarar el esquema de seguridad ───
         documento.Components ??= new OpenApiComponents();
         documento.Components.SecuritySchemes = new Dictionary<string, IOpenApiSecurityScheme>
         {
@@ -41,9 +31,8 @@ internal sealed class TransformadorSeguridadBearer(
                 Description = "Pega aquí el token que devuelve POST /api/auth/login"
             }
         };
-        // Esto es lo que hace aparecer el botón "Authorize" en Swagger.
 
-        // ─── 2. Pedirlo en cada endpoint ───
+        // Se agrega a cada endpoint. Sin esto el botón sale, pero no manda el token.
         foreach (var operacion in documento.Paths.Values.SelectMany(ruta => ruta.Operations))
         {
             operacion.Value.Security ??= [];
@@ -52,11 +41,5 @@ internal sealed class TransformadorSeguridadBearer(
                 [new OpenApiSecuritySchemeReference("Bearer", documento)] = []
             });
         }
-        // Sin este paso, el botón aparece pero Swagger NO manda el token:
-        // solo lo adjunta a los endpoints que declaran necesitarlo.
-        //
-        // Efecto secundario: el login también muestra el candado. No pasa
-        // nada, el login no lo lee. Quitarlo exigiría revisar endpoint por
-        // endpoint cuáles son anónimos, y no vale la complejidad.
     }
 }

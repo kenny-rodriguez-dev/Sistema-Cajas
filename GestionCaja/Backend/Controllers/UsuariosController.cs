@@ -26,15 +26,14 @@ public class UsuariosController : ControllerBase
     private string RolActual => User.FindFirst(ClaimTypes.Role)!.Value;
     private bool SoyAdministrador => RolActual == "Administrador";
 
-    // ─── LISTAR ────────────────────────────────────────────────
     [HttpGet]
     public async Task<IActionResult> Listar()
     {
         var ahora = DateTime.UtcNow;
         var usuarios = await _repositorio.ListarAsync();
         var nombres = usuarios.ToDictionary(u => u.Id, u => u.Username);
+        // Dos consultas para toda la lista, no una por usuario.
         var sesionesPorUsuario = await _sesiones.ContarActivasPorUsuarioAsync(ahora);
-        // Dos consultas en total para toda la lista, no una por usuario.
 
         return Ok(usuarios.Select(u => new UsuarioListaDto
         {
@@ -50,13 +49,11 @@ public class UsuariosController : ControllerBase
                         ? nombres[u.CreadoPorUsuarioId.Value]
                         : null,
             BloqueadoHasta = u.EstaBloqueado(ahora) ? u.BloqueadoHasta : null,
+            // Si no tiene sesiones, devuelve 0.
             SesionesActivas = sesionesPorUsuario.GetValueOrDefault(u.Id)
-            // GetValueOrDefault: si el usuario no está en el diccionario
-            // (no tiene sesiones), devuelve 0 en vez de reventar.
         }));
     }
 
-    // ─── CREAR ─────────────────────────────────────────────────
     [HttpPost]
     public async Task<IActionResult> Crear(CrearUsuarioDto dto)
     {
@@ -91,7 +88,6 @@ public class UsuariosController : ControllerBase
         });
     }
 
-    // ─── APROBAR ───────────────────────────────────────────────
     [HttpPost("{id}/aprobar")]
     [Authorize(Roles = "Administrador")]
     public async Task<IActionResult> Aprobar(int id)
@@ -110,7 +106,6 @@ public class UsuariosController : ControllerBase
         return Ok(new { mensaje = $"Usuario '{usuario.Username}' aprobado" });
     }
 
-    // ─── ACTUALIZAR ────────────────────────────────────────────
     [HttpPut("{id}")]
     [Authorize(Roles = "Administrador")]
     public async Task<IActionResult> Actualizar(int id, ActualizarUsuarioDto dto)
@@ -126,28 +121,24 @@ public class UsuariosController : ControllerBase
             return NotFound(new { mensaje = "El rol no existe" });
 
         bool cambioElRol = usuario.RolId != dto.RolId;
+        // Comparo antes de modificar, porque después ya no sabría si cambió.
         bool seDesactiva = usuario.Activo && !dto.Activo;
-        // Guardo estas dos comparaciones ANTES de modificar el usuario:
-        // después de asignar los valores nuevos ya no sabría si cambiaron.
 
         usuario.Correo = dto.Correo;
         usuario.RolId = dto.RolId;
         usuario.Activo = dto.Activo;
 
         int cerradas = 0;
+        // El token todavía tiene el rol anterior. Cierro sus sesiones para que
+        // entre otra vez con el rol nuevo.
         if (cambioElRol || seDesactiva)
         {
             cerradas = await _sesiones.CerrarTodasDeUsuarioAsync(
                 usuario.Id, DateTime.UtcNow, cambioElRol ? "cambio de rol" : "desactivado");
         }
-        // ═══ EL AGUJERO DEL CAMBIO DE ROL, CERRADO ═══
-        // Su token dice el rol VIEJO. Si no lo echo, un gestor degradado
-        // a cajero seguiría asignando turnos durante una hora. Al volver
-        // a entrar, recibe un token nuevo con el rol correcto.
 
+        // Se guardan juntos los cambios del usuario y el cierre de sesiones.
         await _repositorio.GuardarAsync();
-        // Un solo guardado: los cambios del usuario y el cierre de sesiones
-        // juntos. Mismo DbContext, misma transacción.
 
         return Ok(new
         {
@@ -157,7 +148,6 @@ public class UsuariosController : ControllerBase
         });
     }
 
-    // ─── ACTIVAR / DESACTIVAR ──────────────────────────────────
     [HttpPost("{id}/estado")]
     [Authorize(Roles = "Administrador")]
     public async Task<IActionResult> CambiarEstado(int id)
@@ -179,12 +169,9 @@ public class UsuariosController : ControllerBase
         usuario.Activo = !usuario.Activo;
 
         int cerradas = 0;
+        // Cierro sus sesiones para que no siga entrando con el token que ya tenía.
         if (!usuario.Activo)
             cerradas = await _sesiones.CerrarTodasDeUsuarioAsync(usuario.Id, DateTime.UtcNow, "desactivado");
-        // ═══ EL AGUJERO QUE COMPROBASTE AL PRINCIPIO, CERRADO ═══
-        // Antes: desactivado en la base, pero con su token seguía entrando
-        // una hora. Ahora sus sesiones mueren en el mismo instante, y su
-        // próxima petición recibe 401.
 
         await _repositorio.GuardarAsync();
 
@@ -197,7 +184,6 @@ public class UsuariosController : ControllerBase
         });
     }
 
-    // ─── DESBLOQUEAR ───────────────────────────────────────────
     [HttpPost("{id}/desbloquear")]
     [Authorize(Roles = "Administrador")]
     public async Task<IActionResult> Desbloquear(int id)
@@ -215,7 +201,6 @@ public class UsuariosController : ControllerBase
         return Ok(new { mensaje = $"Usuario '{usuario.Username}' desbloqueado" });
     }
 
-    // ─── CERRAR SESIONES (NUEVO) ───────────────────────────────
     [HttpPost("{id}/cerrar-sesiones")]
     [Authorize(Roles = "Administrador")]
     public async Task<IActionResult> CerrarSesiones(int id)
@@ -232,12 +217,10 @@ public class UsuariosController : ControllerBase
 
         await _sesiones.GuardarAsync();
 
+        // Sirve, por ejemplo, si alguien pierde el celular con la sesión abierta.
         return Ok(new { mensaje = $"Se cerraron {cerradas} sesión(es) de '{usuario.Username}'" });
-        // Para el caso "se me perdió el celular con la sesión abierta".
-        // Con JWT puro no había forma de hacer esto.
     }
 
-    // ─── CARGA MASIVA (sin cambios) ────────────────────────────
     [HttpPost("carga-masiva")]
     [Authorize(Roles = "Administrador")]
     public async Task<IActionResult> CargaMasiva(

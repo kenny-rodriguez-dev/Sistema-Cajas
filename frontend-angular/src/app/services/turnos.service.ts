@@ -10,7 +10,7 @@ export class TurnosService {
     private http = inject(HttpClient);
     private api = environment.apiUrl;
 
-    // ─── TURNOS ───
+    // Turnos
     listarTipos() {
         return this.http.get<TipoAtencion[]>(`${this.api}/api/turnos/tipos`);
     }
@@ -33,12 +33,9 @@ export class TurnosService {
         return this.http.post<Mensaje>(`${this.api}/api/turnos/${turnoId}/cancelar`, {});
     }
 
-    // ─── CAJAS ───
+    // Cajas
     listarCajas() {
         return this.http.get<CajaDetalle[]>(`${this.api}/api/cajas`);
-        // Ahora tipado con la forma completa. La pantalla de turnos lo
-        // recibe en un signal de CajaLista[] y funciona igual: un
-        // CajaDetalle ES un CajaLista con campos de más.
     }
 
     asignarCajero(cajaId: number, usuarioId: number) {
@@ -47,12 +44,11 @@ export class TurnosService {
 
     quitarCajero(cajaId: number, usuarioId: number) {
         return this.http.delete<Mensaje>(`${this.api}/api/cajas/${cajaId}/asignaciones/${usuarioId}`);
-        // http.delete, el verbo exacto. Sin cuerpo.
     }
 
     misCajas() {
+        // Solo las cajas asignadas al cajero.
         return this.http.get<MisCajasRespuesta>(`${this.api}/api/cajas/mis-cajas`);
-        // Solo Cajero: sus cajas asignadas, no todas.
     }
 
     abrirCaja(cajaId: number) {

@@ -9,6 +9,7 @@ public static class SembradorDeDatos
     {
         if (await contexto.Usuarios.AnyAsync()) return;
 
+        // Tres cajeros, para probar que una caja solo acepta dos.
         var usuarios = new List<Usuario>
         {
             new Usuario { Username = "admin0001",  PasswordHash = BCrypt.Net.BCrypt.HashPassword("Admin1234"),  Correo = "admin@gestioncaja.com",  RolId = 1, Activo = true, Aprobado = true },
@@ -18,8 +19,6 @@ public static class SembradorDeDatos
             new Usuario { Username = "cajero0003", PasswordHash = BCrypt.Net.BCrypt.HashPassword("Cajero1234"), Correo = "cajero3@gestioncaja.com", RolId = 3, Activo = true, Aprobado = true },
             new Usuario { Username = "pendiente0001", PasswordHash = BCrypt.Net.BCrypt.HashPassword("Pendiente1234"), Correo = "pendiente@gestioncaja.com", RolId = 3, Activo = true, Aprobado = false }
         };
-        // Tres cajeros a propósito: dos para llenar una caja,
-        // y un tercero para comprobar que el "máximo 2" rechaza.
 
         contexto.Usuarios.AddRange(usuarios);
         await contexto.SaveChangesAsync();

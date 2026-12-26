@@ -8,8 +8,8 @@ function Formulario() {
     const parametros = useSearchParams();
     const router = useRouter();
 
+    // El token llega en la URL del enlace.
     const token = parametros.get('token') ?? '';
-    // Lee ?token=... de la URL. Es el que llegó en el enlace.
 
     const [password, setPassword] = useState('');
     const [confirmacion, setConfirmacion] = useState('');
@@ -24,13 +24,11 @@ function Formulario() {
     async function enviar(evento: React.FormEvent) {
         evento.preventDefault();
 
+        // Revisa que las dos contraseñas sean iguales.
         if (password !== confirmacion) {
             setError('Las contraseñas no coinciden');
             return;
         }
-        // Esta comprobación SOLO existe en el frontend, y está bien:
-        // no es una regla de negocio, es evitar que el usuario se
-        // equivoque al teclear. El backend solo recibe una contraseña.
 
         setEnviando(true);
         setError(null);
@@ -45,20 +43,18 @@ function Formulario() {
             const datos = await r.json();
 
             if (r.status === 400) {
+                // El error puede venir en una lista o como un solo mensaje.
                 setError(datos.errors
                     ? Object.values(datos.errors).flat().join(' ')
                     : datos.mensaje);
                 return;
-                // El 400 viene en dos formas: errores de validación del DTO
-                // (con "errors") o el mensaje del token inválido. Los aplano
-                // a un solo texto para mostrarlos juntos.
             }
 
             if (!r.ok) { setError(datos.mensaje ?? 'No se pudo restablecer'); return; }
 
             setListo(true);
+            // Espero 3 segundos y voy al login.
             setTimeout(() => router.push('/login'), 3000);
-            // Tres segundos para leer el mensaje y luego al login.
         } catch {
             setError('No se pudo conectar con el servidor');
         } finally {
@@ -121,6 +117,7 @@ function Formulario() {
     );
 }
 
+// useSearchParams necesita Suspense. Si no, falla el build.
 export default function RestablecerPage() {
     return (
         <main className="min-h-screen flex items-center justify-center bg-gray-50">
@@ -130,12 +127,3 @@ export default function RestablecerPage() {
         </main>
     );
 }
-// ═══ POR QUÉ ESE <Suspense> ═══
-//
-// useSearchParams obliga a Next.js a esperar a conocer la URL, y eso
-// solo pasa en el navegador. Sin envolverlo en Suspense, el build de
-// producción FALLA con un error sobre prerenderizado.
-//
-// Suspense le dice: "mientras no sepas la URL, muestra esto".
-// Es un error que solo aparece al compilar para producción, nunca
-// con npm run dev. Bueno saberlo antes de que te muerda en Docker.

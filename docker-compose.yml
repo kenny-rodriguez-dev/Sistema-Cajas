@@ -1,6 +1,5 @@
 services:
 
-  # ═══════════════════════════════════════════════════════
   sqlserver:
     image: mcr.microsoft.com/mssql/server:2022-latest
     container_name: gestioncaja-sqlserver
@@ -19,7 +18,6 @@ services:
       retries: 10
       start_period: 30s
 
-  # ═══════════════════════════════════════════════════════
   backend:
     build:
       context: ./GestionCaja
@@ -35,17 +33,11 @@ services:
       Jwt__Emisor: "GestionCajaApi"
       Jwt__Audiencia: "GestionCajaFrontend"
       Jwt__MinutosDeVida: "60"
+      # A dónde apuntan los enlaces de recuperación. Para Next.js, cambiar a 3000.
       FrontendUrl: "http://localhost:4200"
-      # A donde apuntan los enlaces de recuperacion de contrasena.
-      # Uno solo, decidido aqui: nunca un dato que mande el cliente.
-      # Cambialo a 3000 si quieres que lleven a Next.js.
-      #
-      # CORS permite los dos frontends igual, porque el 4200 esta
-      # escrito aparte en Program.cs.
     ports:
       - "5000:8080"
 
-  # ═══════════════════════════════════════════════════════
   frontend:
     build:
       context: ./frontend
@@ -58,19 +50,16 @@ services:
     ports:
       - "3000:3000"
 
-  # ═══════════════════════════════════════════════════════
   frontend-angular:
     build:
       context: ./frontend-angular
       dockerfile: Dockerfile
-      # Sin "args": la URL del backend sale de environment.ts.
+      # La URL del backend está en environment.ts, por eso no lleva args.
     container_name: gestioncaja-frontend-angular
     depends_on:
       - backend
     ports:
       - "4200:80"
-      # Tu PC 4200 -> puerto 80 del contenedor, donde escucha nginx.
-      # Mismo puerto que usas en desarrollo, para no confundirte.
 
 volumes:
   datos-sqlserver:

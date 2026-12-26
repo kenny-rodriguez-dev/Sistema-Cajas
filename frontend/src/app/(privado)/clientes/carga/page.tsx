@@ -24,14 +24,11 @@ export default function CargaMasivaPage() {
 
     function manejarSeleccion(evento: React.ChangeEvent<HTMLInputElement>) {
         const seleccionado = evento.target.files?.[0] ?? null;
-        // "files" es una lista porque un input puede aceptar varios.
-        // Yo solo quiero el primero. El "?." evita reventar si es null.
 
         setArchivo(seleccionado);
+        // Quito el reporte anterior.
         setResultado(null);
         setMensajeError(null);
-        // Limpio los resultados anteriores: si dejo el reporte viejo en
-        // pantalla junto a un archivo nuevo, el usuario se confunde.
     }
 
     async function subir() {
@@ -53,27 +50,20 @@ export default function CargaMasivaPage() {
                 body: formulario,
             });
 
-            // ═══ EL 403 SE REVISA ANTES DE INTENTAR LEER EL CUERPO ═══
+            // Reviso el 403 antes de leer el cuerpo, porque llega vacío.
             if (respuesta.status === 403) {
                 setMensajeError('Tu rol no tiene permiso para importar clientes');
                 return;
             }
-            // Antes esta comprobación estaba DESPUÉS del .json(), así que
-            // nunca se alcanzaba: el .json() ya había reventado.
-            //
-            // Regla general: revisa el status ANTES de leer el cuerpo.
-            // Un 403 o un 401 de middleware no traen cuerpo que leer.
 
             let datos: unknown;
+            // Por si la respuesta no es JSON.
             try {
                 datos = await respuesta.json();
             } catch {
                 setMensajeError(`El servidor respondió ${respuesta.status} sin detalles`);
                 return;
             }
-            // Un try anidado solo para el parseo. Así distingo
-            // "el cuerpo no era JSON" de "falló la red".
-            // Antes los dos casos daban el mismo mensaje equivocado.
 
             const resultadoTipado = datos as ResultadoCarga & { mensaje?: string };
 
@@ -90,9 +80,8 @@ export default function CargaMasivaPage() {
             }
 
         } catch {
+            // Aquí solo llegan errores de conexión.
             setMensajeError('No se pudo conectar con el servidor');
-            // Ahora este catch SOLO atrapa fallos de red de verdad:
-            // servidor apagado, sin internet, CORS bloqueado.
         } finally {
             setSubiendo(false);
         }
@@ -112,10 +101,9 @@ export default function CargaMasivaPage() {
                 identificación y teléfono antes de escribirlas, o Excel borrará el
                 cero del inicio.
             </div>
-            {/* El aviso que te habría ahorrado los dos últimos mensajes.
-          Cuando conoces una trampa, avisarle al usuario es parte del trabajo. */}
 
             <div className="bg-white border rounded-lg p-6 mb-6">
+                {/* Solo filtra el explorador de archivos. El backend también revisa la extensión. */}
                 <input
                     type="file"
                     accept=".xlsx,.csv"
@@ -125,10 +113,6 @@ export default function CargaMasivaPage() {
                      file:bg-blue-50 file:text-blue-700 file:font-medium
                      hover:file:bg-blue-100"
                 />
-                {/* accept solo FILTRA lo que muestra el explorador de archivos.
-            No es seguridad: el usuario puede elegir "todos los archivos".
-            La validación de verdad es la del backend, que revisa la
-            extensión. Capa 1 y capa 2, otra vez. */}
 
                 {archivo && (
                     <p className="text-sm text-gray-600 mb-4">
@@ -161,8 +145,6 @@ export default function CargaMasivaPage() {
                     </p>
                 </div>
             )}
-            {/* El "?." antes de .exitoso: si resultado es null, toda la
-          expresión da undefined y no se dibuja nada, en vez de reventar. */}
 
             {resultado && !resultado.exitoso && (
                 <div>
@@ -173,6 +155,7 @@ export default function CargaMasivaPage() {
                         </p>
                     </div>
 
+                    {/* Número de fila como se ve en Excel. */}
                     <table className="w-full bg-white border rounded-lg overflow-hidden text-sm">
                         <thead className="bg-gray-100">
                             <tr>
@@ -197,9 +180,6 @@ export default function CargaMasivaPage() {
                             ))}
                         </tbody>
                     </table>
-                    {/* Ese número de fila es lo que hace útil este reporte:
-              el usuario abre su Excel, va a esa fila y la corrige.
-              Por eso en el backend guardamos RowNumber() y no un índice. */}
                 </div>
             )}
         </main>

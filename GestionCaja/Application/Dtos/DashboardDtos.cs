@@ -1,6 +1,6 @@
 ﻿namespace Application.Dtos;
 
-// Lo que ve CUALQUIER usuario al entrar
+// Datos de la pantalla de bienvenida.
 public class BienvenidaDto
 {
     public string Username { get; set; } = string.Empty;
@@ -8,23 +8,18 @@ public class BienvenidaDto
     public string Correo { get; set; } = string.Empty;
     public DateTime MiembroDesde { get; set; }
 
+    // Cambia según el rol: el cajero ve los que atendió, el gestor los que asignó
+    // y el administrador todos.
     public int TurnosAtendidosHoy { get; set; }
-    // Su significado CAMBIA según el rol:
-    //   Cajero -> los que atendió él
-    //   Gestor -> los que él asignó y ya fueron atendidos
-    //   Admin  -> todos los del sistema
-    // El enunciado lo pide así.
 
+    // Texto que explica qué significa ese número para el usuario.
     public string DescripcionTurnos { get; set; } = string.Empty;
-    // Explica en palabras qué significa ese número para este usuario.
-    // Un número sin contexto confunde: "12" no dice si son míos o de todos.
 
+    // Solo para gestor y administrador. Si es null, no se muestra la tarjeta.
     public int? UsuariosPendientesAprobacion { get; set; }
-    // Solo para gestor y admin. Null = no aplica, y el frontend
-    // ni siquiera dibuja la tarjeta.
 }
 
-// Solo para el administrador
+// Datos del dashboard del administrador.
 public class DashboardDto
 {
     public IndicadoresUsuariosDto Usuarios { get; set; } = new();
@@ -47,17 +42,14 @@ public class IndicadoresUsuariosDto
     public int Gestores { get; set; }
     public int Cajeros { get; set; }
 
+    // Usuarios con al menos una sesión iniciada.
     public int ConSesionActiva { get; set; }
-    // NUEVO: usuarios con al menos una sesión de login viva.
 
+    // Se calcula, no se guarda.
     public int SinSesionActiva => Total - ConSesionActiva;
-    // Propiedad calculada: no se guarda en ningún lado, se deduce.
-    // El JSON la incluye igual, porque .NET serializa las propiedades
-    // de solo lectura. "Sesión activa O INACTIVA", como pide el enunciado.
 
+    // Usuarios con una caja abierta.
     public int OperandoCaja { get; set; }
-    // Antes se llamaba ConSesionAbierta. Mismo dato, nombre que ya no
-    // se confunde con las sesiones de login.
 }
 
 public class IndicadorCajaDto

@@ -2,7 +2,8 @@
 
 namespace Application.Dtos;
 
-// Las mismas reglas que CrearClienteDto, con UNA diferencia importante.
+// Mismas reglas que CrearClienteDto, pero sin la identificación, porque con ella
+// se busca al cliente. Como no está en el DTO, si alguien la manda se ignora.
 public class ActualizarClienteDto
 {
     [Required(ErrorMessage = "Los nombres son obligatorios")]
@@ -30,15 +31,4 @@ public class ActualizarClienteDto
     [Required(ErrorMessage = "La referencia es obligatoria")]
     [StringLength(100, MinimumLength = 20, ErrorMessage = "La referencia debe tener entre 20 y 100 caracteres")]
     public string ReferenciaDireccion { get; set; } = string.Empty;
-
-    // ═══ LA DIFERENCIA: NO HAY Identificacion ═══
-    //
-    // La cédula no se edita. Es la identidad del cliente para el
-    // negocio: el enunciado dice que se valida y se busca por ella.
-    // Si se pudiera cambiar, un contrato firmado con una cédula
-    // quedaría apuntando a un cliente que ahora tiene otra.
-    //
-    // Es la misma razón por la que en usuarios no se edita el username.
-    // Y como el campo no existe en el DTO, es IMPOSIBLE mandarlo:
-    // aunque alguien lo agregue al JSON, .NET lo ignora.
 }

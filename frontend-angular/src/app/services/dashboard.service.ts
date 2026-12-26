@@ -15,8 +15,5 @@ export class DashboardService {
         return this.http.get<DashboardDto>(`${environment.apiUrl}/api/dashboard`, {
             params: { desde, hasta },
         });
-        // Ahora con su tipo real. Si en la plantilla escribes
-        // datos.turnosAtendido (sin la "s"), el compilador te avisa
-        // antes de que abras el navegador.
     }
 }

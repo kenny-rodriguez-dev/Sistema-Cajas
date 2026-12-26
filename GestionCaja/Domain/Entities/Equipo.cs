@@ -1,7 +1,6 @@
 ﻿namespace Domain.Entities;
 
-// Es "device" del diagrama. El enunciado pide que los servicios
-// tengan "Equipos": el router, el decodificador, etc.
+// Equipos que vienen con el servicio, como el router.
 public class Equipo
 {
     public int Id { get; set; }

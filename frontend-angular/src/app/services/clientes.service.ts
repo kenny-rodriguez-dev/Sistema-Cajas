@@ -15,15 +15,12 @@ export class ClientesService {
     listar(incluirInactivos: boolean) {
         return this.http.get<Cliente[]>(this.url, {
             params: { incluirInactivos },
-            // params acepta booleanos y los convierte a "true"/"false".
         });
     }
 
     buscar(identificacion: string) {
         return this.http.get<Cliente>(`${this.url}/buscar`, {
             params: { identificacion },
-            // params escapa el valor solo: el equivalente al
-            // encodeURIComponent que en Next.js escribiste a mano.
         });
     }
 

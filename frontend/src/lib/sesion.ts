@@ -1,5 +1,4 @@
-// Este archivo es lo ÚNICO que sabe dónde vive el token.
-// Si mañana cambio de localStorage a cookies, solo toco este archivo.
+// Aquí se guarda y se lee la sesión.
 
 export type Sesion = {
     token: string;
@@ -10,17 +9,10 @@ export type Sesion = {
 const CLAVE = 'sesion';
 
 export function guardarSesion(sesion: Sesion): void {
+    // En el servidor no existe localStorage.
     if (typeof window === 'undefined') return;
-    // GUARDIA IMPORTANTE. Next.js ejecuta código en DOS lugares:
-    // en el servidor y en el navegador. "localStorage" solo existe en
-    // el navegador; en el servidor la variable "window" ni siquiera está
-    // definida, y sin esta línea la aplicación reventaría al renderizar.
-    //
-    // Es el mismo concepto de la pregunta 2 de tu sustentación:
-    // el mismo código corre en dos lugares distintos.
 
     localStorage.setItem(CLAVE, JSON.stringify(sesion));
-    // localStorage solo guarda texto, por eso el JSON.stringify.
 }
 
 export function leerSesion(): Sesion | null {
@@ -32,9 +24,8 @@ export function leerSesion(): Sesion | null {
     try {
         return JSON.parse(texto) as Sesion;
     } catch {
+        // Si lo guardado está dañado, lo tomo como si no hubiera sesión.
         return null;
-        // Si alguien metió basura ahí a mano, prefiero devolver null
-        // que dejar que reviente la aplicación entera.
     }
 }
 

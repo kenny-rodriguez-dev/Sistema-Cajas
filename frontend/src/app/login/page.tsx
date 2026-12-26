@@ -4,12 +4,9 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { guardarSesion } from '@/lib/sesion';
 import Link from 'next/link';
-// El "@/" es un atajo que apunta a la carpeta src.
-// Evita rutas horribles como '../../../lib/sesion'.
 
 export default function LoginPage() {
     const router = useRouter();
-    // Para navegar por código. Es el equivalente de Router en Angular.
 
     const [username, setUsername] = useState('');
     const [password, setPassword] = useState('');
@@ -19,20 +16,17 @@ export default function LoginPage() {
     async function manejarEnvio(evento: React.FormEvent) {
         evento.preventDefault();
 
-        // ═══ CAPA 1: validar ANTES de gastar un viaje al servidor ═══
-        // "Validar que los datos sean ingresados antes de consumir el servicio",
-        // literalmente lo que pide el enunciado.
+        // Reviso los campos antes de enviar.
         if (!username.trim() || !password.trim()) {
             setError('Ingresa tu usuario y tu contraseña');
             return;
-            // .trim() quita espacios de los extremos: así "   " no cuenta
-            // como texto válido.
         }
 
         setEnviando(true);
         setError(null);
 
         try {
+            // Aquí uso fetch normal porque todavía no hay token.
             const respuesta = await fetch(
                 `${process.env.NEXT_PUBLIC_API_URL}/api/auth/login`,
                 {
@@ -41,13 +35,9 @@ export default function LoginPage() {
                     body: JSON.stringify({ username, password }),
                 }
             );
-            // OJO: aquí uso fetch normal, NO apiFetch.
-            // Tiene sentido: todavía no tengo token. Es la única petición
-            // del sistema que no lo necesita.
 
             if (respuesta.status === 401 || respuesta.status === 423) {
-                // 423 = cuenta bloqueada. Trae su propio mensaje con los
-                // minutos que faltan, así que se muestra igual que el 401.
+                // 423: cuenta bloqueada. El mensaje viene del backend.
                 const problema = await respuesta.json();
                 setError(problema.mensaje);
                 return;
@@ -106,8 +96,6 @@ export default function LoginPage() {
                             onChange={(e) => setPassword(e.target.value)}
                             autoComplete="current-password"
                         />
-                        {/* type="password" hace que se vean puntitos. Es solo visual:
-                el valor viaja igual. La seguridad real la da HTTPS. */}
                     </div>
 
                     <button
@@ -126,8 +114,6 @@ export default function LoginPage() {
                 <p className="mt-4 text-xs text-gray-500 text-center">
                     admin0001 / Admin1234
                 </p>
-                {/* Recordatorio de desarrollo. Bórralo antes de mostrarle
-            esto a cualquiera. */}
             </div>
         </main>
     );

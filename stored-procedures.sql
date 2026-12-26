@@ -1,44 +1,20 @@
-/* ============================================================================
-   GESTIÓN DE CAJA — STORED PROCEDURES
-   ----------------------------------------------------------------------------
-   Motor:   SQL Server 2022
-   Base:    GestionCaja
+/*
+   Gestión de Caja - Stored procedures (SQL Server)
 
-   Estos procedimientos se crean automáticamente con las migraciones de
-   Entity Framework (proyecto Infrastructure/Migrations):
-
-     sp_SiguienteNumeroTurno   ->  migración CrearTurnos
-     sp_IndicadoresDashboard   ->  migración DashboardStoredProcedure,
-                                   modificado por BloqueoPorIntentos
-                                   y por SesionesDeUsuario
-
-   Este archivo reúne su VERSIÓN ACTUAL para consulta y entrega.
-   No hace falta ejecutarlo si la base se creó con las migraciones.
-   ============================================================================ */
+   Se crean solos con las migraciones de Entity Framework.
+   Este archivo es solo para consultarlos.
+*/
 
 USE GestionCaja;
 GO
 
-
-/* ============================================================================
+/*
    1. sp_SiguienteNumeroTurno
-   ----------------------------------------------------------------------------
-   Entrega el siguiente número correlativo para un tipo de atención en una
-   fecha. Con él se arma el código del turno: AC0001, AC0002, PS0001...
 
-   POR QUÉ UN STORED PROCEDURE:
-   Leer el último número y sumarle uno debe ser UNA operación indivisible.
-   Con un SELECT seguido de un INSERT desde la aplicación, dos cajeros
-   simultáneos leerían el mismo valor y generarían el mismo ticket.
-
-   La asignación doble  @Numero = UltimoNumero = UltimoNumero + 1  lee y
-   escribe en la misma sentencia. UPDLOCK + SERIALIZABLE bloquean la fila
-   mientras dura la transacción.
-
-   Un índice único no serviría aquí: rechazaría al segundo cajero, que sí
-   tiene derecho a su ticket. No hay que rechazarlo: hay que darle el
-   número siguiente.
-   ============================================================================ */
+   Devuelve el siguiente número de turno según el tipo de atención y la fecha.
+   Lee y suma en una sola sentencia, para que no se repita el número si se
+   piden dos turnos al mismo tiempo.
+*/
 
 CREATE OR ALTER PROCEDURE sp_SiguienteNumeroTurno
     @TipoAtencionId INT,
@@ -55,7 +31,7 @@ BEGIN
     WHERE TipoAtencionId = @TipoAtencionId
       AND Fecha = @Fecha;
 
-    -- Primer turno del día para este tipo: el contador todavía no existe.
+    -- Primer turno del día para este tipo.
     IF @@ROWCOUNT = 0
     BEGIN
         INSERT INTO ContadoresTurno (TipoAtencionId, Fecha, UltimoNumero)
@@ -77,32 +53,14 @@ GO
    SELECT @n AS NumeroEntregado;
 */
 
-
-/* ============================================================================
+/*
    2. sp_IndicadoresDashboard
-   ----------------------------------------------------------------------------
-   Devuelve TRES conjuntos de resultados en un solo viaje a la base:
 
-     1. Indicadores de usuarios (una fila)
-     2. Indicadores por caja    (una fila por caja)
-     3. Totales del periodo     (una fila)
-
-   POR QUÉ UN STORED PROCEDURE:
-   Con consultas separadas desde la aplicación serían varios viajes a la
-   base, uno por indicador. Aquí sale todo en uno. La aplicación los lee en
-   orden con NextResultAsync().
-
-   SUM(CASE WHEN ... THEN 1 ELSE 0 END) cuenta varias condiciones distintas
-   recorriendo la tabla una sola vez.
-
-   Bloqueados se compara con SYSUTCDATETIME() y no con GETDATE(): el campo
-   BloqueadoHasta se guarda en UTC, y GETDATE() devuelve la hora local del
-   servidor.
-
-   ConSesionActiva cuenta USUARIOS con al menos una sesión de login viva
-   (COUNT DISTINCT): alguien conectado desde dos dispositivos cuenta una vez.
-   OperandoCaja es otra cosa: usuarios con una sesión de CAJA abierta.
-   ============================================================================ */
+   Devuelve tres resultados: usuarios, cajas y totales del periodo.
+   Uso SYSUTCDATETIME() porque las fechas se guardan en UTC.
+   ConSesionActiva cuenta usuarios conectados y OperandoCaja, usuarios con una
+   caja abierta.
+*/
 
 CREATE OR ALTER PROCEDURE sp_IndicadoresDashboard
     @Desde DATETIME2,
@@ -111,7 +69,7 @@ AS
 BEGIN
     SET NOCOUNT ON;
 
-    -- ── Conjunto 1: indicadores de usuarios ──────────────────────────────
+    -- Usuarios
     SELECT
         COUNT(*)                                                             AS Total,
         SUM(CASE WHEN u.Activo = 1 THEN 1 ELSE 0 END)                       AS Activos,
@@ -127,7 +85,7 @@ BEGIN
     FROM Usuarios u
     INNER JOIN Roles r ON r.Id = u.RolId;
 
-    -- ── Conjunto 2: una fila por caja ────────────────────────────────────
+    -- Cajas
     SELECT
         c.Nombre AS Caja,
         (SELECT COUNT(*) FROM AsignacionesCaja WHERE CajaId = c.Id)         AS CajerosAsignados,
@@ -142,7 +100,7 @@ BEGIN
     WHERE c.Activo = 1
     ORDER BY c.Nombre;
 
-    -- ── Conjunto 3: totales del periodo ──────────────────────────────────
+    -- Totales del periodo
     SELECT
         (SELECT COUNT(*) FROM Turnos
           WHERE FechaHoraEmision BETWEEN @Desde AND @Hasta)                 AS TurnosEmitidos,

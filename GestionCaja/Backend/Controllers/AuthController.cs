@@ -35,7 +35,6 @@ public class AuthController : ControllerBase
         _configuracion = configuracion;
     }
 
-    // ─── LOGIN ─────────────────────────────────────────────────
     [HttpPost("login")]
     public async Task<IActionResult> Login(LoginDto dto)
     {
@@ -79,15 +78,13 @@ public class AuthController : ControllerBase
 
         var (token, expira, jti) = _servicioDeTokens.GenerarToken(usuario);
 
+        // Guardo la sesión. Si no queda registrada, el token se rechaza.
         await _repositorioSesiones.CrearAsync(new SesionUsuario
         {
             UsuarioId = usuario.Id,
             Jti = jti,
             FechaExpiracion = expira
         });
-        // ═══ NUEVO: CADA LOGIN QUEDA ANOTADO ═══
-        // Sin esta fila, el token recién emitido sería rechazado en su
-        // primera petición: el guardia no lo encontraría en la lista.
 
         return Ok(new RespuestaLoginDto
         {
@@ -98,7 +95,6 @@ public class AuthController : ControllerBase
         });
     }
 
-    // ─── LOGOUT (NUEVO) ────────────────────────────────────────
     [HttpPost("logout")]
     [Authorize]
     public async Task<IActionResult> Logout()
@@ -107,19 +103,16 @@ public class AuthController : ControllerBase
 
         if (jti is not null)
         {
+            // La sesión se cierra en el servidor. Así el token deja de servir aunque
+            // alguien lo haya copiado.
             var sesion = await _repositorioSesiones.ObtenerPorJtiAsync(jti);
             sesion?.Cerrar(DateTime.UtcNow, "logout");
             await _repositorioSesiones.GuardarAsync();
         }
 
         return Ok(new { mensaje = "Sesión cerrada" });
-        // ═══ POR PRIMERA VEZ, CERRAR SESIÓN ES REAL ═══
-        // Antes, el botón de cerrar sesión solo borraba el token del
-        // navegador. Si alguien lo había copiado, seguía sirviendo una hora.
-        // Ahora ese token queda muerto en el servidor, aunque exista una copia.
     }
 
-    // ─── QUIÉN SOY ─────────────────────────────────────────────
     [HttpGet("yo")]
     [Authorize]
     public IActionResult Yo()
@@ -130,7 +123,6 @@ public class AuthController : ControllerBase
         return Ok(new { id, username, rol });
     }
 
-    // ─── SOLICITAR RECUPERACIÓN ────────────────────────────────
     [HttpPost("recuperar")]
     [AllowAnonymous]
     public async Task<IActionResult> SolicitarRecuperacion(SolicitarRecuperacionDto dto)
@@ -170,7 +162,6 @@ public class AuthController : ControllerBase
         });
     }
 
-    // ─── RESTABLECER ───────────────────────────────────────────
     [HttpPost("restablecer")]
     [AllowAnonymous]
     public async Task<IActionResult> Restablecer(RestablecerPasswordDto dto)
@@ -195,19 +186,14 @@ public class AuthController : ControllerBase
         usuario.PasswordHash = BCrypt.Net.BCrypt.HashPassword(dto.NuevaPassword);
         usuario.Desbloquear();
 
+        // Al cambiar la contraseña se cierran todas las sesiones abiertas.
         await _repositorioSesiones.CerrarTodasDeUsuarioAsync(usuario.Id, ahora, "cambio de contraseña");
-        // ═══ NUEVO: CAMBIAR LA CONTRASEÑA CIERRA TODAS LAS SESIONES ═══
-        // Es práctica estándar de seguridad. Si alguien restablece su
-        // contraseña, probablemente sospecha que otro la conoce. Cualquier
-        // sesión abierta con la contraseña vieja tiene que morir: si no,
-        // el intruso seguiría adentro aunque la clave ya haya cambiado.
 
         tokenValido.FechaUso = ahora;
 
+        // Un solo guardado para la contraseña, el desbloqueo, las sesiones y el token.
+        // Si algo falla, no se guarda nada.
         await _repositorioRecuperacion.GuardarAsync();
-        // Un solo guardado para CUATRO cambios: contraseña nueva, desbloqueo,
-        // sesiones cerradas y token quemado. Todo o nada, en una transacción.
-        // Esa es la unidad de trabajo del DbContext en acción.
 
         return Ok(new { mensaje = "Contraseña actualizada. Ya puedes iniciar sesión." });
     }
