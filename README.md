@@ -71,9 +71,9 @@ Backend y frontend son procesos independientes que se hablan por HTTP. Docker no
 
 | Escenario | Comando | El frontend llama al backend en | El backend llama a la base en |
 |---|---|---|---|
-| Todo local | F5 en Visual Studio + `npm run dev` / `ng serve` | `localhost:5266` | `(localdb)\MSSQLLocalDB` |
+| Todo local | F5 en Visual Studio + `npm run dev` / `ng serve` | `localhost:5219` | `(localdb)\MSSQLLocalDB` |
 | Solo backend en Docker | `docker compose -f docker-compose.solo-backend.yml up` | `localhost:5000` | `sqlserver,1433` |
-| Solo frontend en Docker | `docker compose -f docker-compose.solo-frontend.yml up` | `localhost:5266` | `(localdb)\MSSQLLocalDB` |
+| Solo frontend en Docker | `docker compose -f docker-compose.solo-frontend.yml up` | `localhost:5219` | `(localdb)\MSSQLLocalDB` |
 | Todo en Docker | `docker compose up` | `localhost:5000` | `sqlserver,1433` |
 
 Las reglas que explican la tabla:
