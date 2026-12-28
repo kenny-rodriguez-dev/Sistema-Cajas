@@ -1,0 +1,5 @@
+{
+  "buildCommand": "ng build --configuration production,vercel",
+  "outputDirectory": "dist/frontend-angular/browser",
+  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
+}

@@ -32,8 +32,22 @@
             ¿Olvidaste tu contraseña?
         </a>
 
-        <p class="mt-4 text-xs text-gray-500 text-center">
-            admin0001 / Admin1234
+        @if (demora()) {
+        <p role="status" class="mt-4 text-sm text-gray-600 text-center">
+            El servidor se está encendiendo. Puede tardar un par de minutos.
         </p>
+        }
+
+        <div class="mt-6 border-t border-gray-200 pt-4">
+            <p class="mb-2 text-sm text-gray-600 text-center">Entrar con una cuenta de prueba</p>
+            <div class="grid grid-cols-3 gap-2">
+                @for (cuenta of cuentas; track cuenta.rol) {
+                <button type="button" [disabled]="enviando()" (click)="entrarCon(cuenta)"
+                    class="border border-gray-300 rounded py-2 text-xs font-medium hover:bg-gray-50 disabled:text-gray-400">
+                    {{ cuenta.rol }}
+                </button>
+                }
+            </div>
+        </div>
     </div>
 </main>

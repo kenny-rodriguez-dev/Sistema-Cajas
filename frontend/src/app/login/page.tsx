@@ -5,6 +5,13 @@ import { useRouter } from 'next/navigation';
 import { guardarSesion } from '@/lib/sesion';
 import Link from 'next/link';
 
+// Usuarios de prueba. Son públicos, están en el README.
+const CUENTAS = [
+    { rol: 'Administrador', username: 'admin0001', password: 'Admin1234' },
+    { rol: 'Gestor', username: 'gestor0001', password: 'Gestor1234' },
+    { rol: 'Cajero', username: 'cajero0001', password: 'Cajero1234' },
+];
+
 export default function LoginPage() {
     const router = useRouter();
 
@@ -12,10 +19,14 @@ export default function LoginPage() {
     const [password, setPassword] = useState('');
     const [error, setError] = useState<string | null>(null);
     const [enviando, setEnviando] = useState(false);
+    const [demora, setDemora] = useState(false);
 
-    async function manejarEnvio(evento: React.FormEvent) {
+    function manejarEnvio(evento: React.FormEvent) {
         evento.preventDefault();
+        entrar(username, password);
+    }
 
+    async function entrar(username: string, password: string) {
         // Reviso los campos antes de enviar.
         if (!username.trim() || !password.trim()) {
             setError('Ingresa tu usuario y tu contraseña');
@@ -24,6 +35,9 @@ export default function LoginPage() {
 
         setEnviando(true);
         setError(null);
+
+        // El servidor gratuito se apaga cuando nadie lo usa. Si demora, aviso que está encendiendo.
+        const aviso = setTimeout(() => setDemora(true), 4000);
 
         try {
             // Aquí uso fetch normal porque todavía no hay token.
@@ -61,6 +75,8 @@ export default function LoginPage() {
         } catch {
             setError('No se pudo conectar con el servidor');
         } finally {
+            clearTimeout(aviso);
+            setDemora(false);
             setEnviando(false);
         }
     }
@@ -111,9 +127,28 @@ export default function LoginPage() {
                     </Link>
                 </form>
 
-                <p className="mt-4 text-xs text-gray-500 text-center">
-                    admin0001 / Admin1234
-                </p>
+                {demora && (
+                    <p role="status" className="mt-4 text-sm text-gray-600 text-center">
+                        El servidor se está encendiendo. Puede tardar un par de minutos.
+                    </p>
+                )}
+
+                <div className="mt-6 border-t border-gray-200 pt-4">
+                    <p className="mb-2 text-sm text-gray-600 text-center">Entrar con una cuenta de prueba</p>
+                    <div className="grid grid-cols-3 gap-2">
+                        {CUENTAS.map((c) => (
+                            <button
+                                key={c.rol}
+                                type="button"
+                                disabled={enviando}
+                                onClick={() => entrar(c.username, c.password)}
+                                className="border border-gray-300 rounded py-2 text-xs font-medium hover:bg-gray-50 disabled:text-gray-400"
+                            >
+                                {c.rol}
+                            </button>
+                        ))}
+                    </div>
+                </div>
             </div>
         </main>
     );

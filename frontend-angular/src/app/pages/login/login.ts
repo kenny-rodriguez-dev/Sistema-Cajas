@@ -1,6 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
+import { finalize } from 'rxjs';
 import { AuthService } from '../../services/auth.service';
 
 @Component({
@@ -18,12 +19,25 @@ export class Login {
 
     error = signal<string | null>(null);
     enviando = signal(false);
+    demora = signal(false);
+
+    // Usuarios de prueba. Son públicos, están en el README.
+    cuentas = [
+        { rol: 'Administrador', username: 'admin0001', password: 'Admin1234' },
+        { rol: 'Gestor', username: 'gestor0001', password: 'Gestor1234' },
+        { rol: 'Cajero', username: 'cajero0001', password: 'Cajero1234' },
+    ];
 
     // Solo reviso que los campos no estén vacíos.
     formulario = this.fb.nonNullable.group({
         username: ['', [Validators.required]],
         password: ['', [Validators.required]],
     });
+
+    entrarCon(cuenta: { username: string; password: string }): void {
+        this.formulario.setValue({ username: cuenta.username, password: cuenta.password });
+        this.entrar();
+    }
 
     entrar(): void {
         if (this.formulario.invalid) {
@@ -38,7 +52,15 @@ export class Login {
 
         const { username, password } = this.formulario.getRawValue();
 
-        this.auth.login(username, password).subscribe({
+        // El servidor gratuito se apaga cuando nadie lo usa. Si demora, aviso que está encendiendo.
+        const aviso = setTimeout(() => this.demora.set(true), 4000);
+
+        this.auth.login(username, password).pipe(
+            finalize(() => {
+                clearTimeout(aviso);
+                this.demora.set(false);
+            })
+        ).subscribe({
             next: () => {
                 this.router.navigate(['/bienvenida']);
             },
