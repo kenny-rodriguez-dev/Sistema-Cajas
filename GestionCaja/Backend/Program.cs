@@ -1,5 +1,7 @@
+using System.Security.Cryptography;
 using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Application.Interfaces;
@@ -47,6 +49,11 @@ builder.Services.AddScoped<IRepositorioPagos, RepositorioPagos>();
 builder.Services.AddScoped<IRepositorioDashboard, RepositorioDashboard>();
 builder.Services.AddScoped<IRepositorioRecuperacion, RepositorioRecuperacion>();
 builder.Services.AddScoped<IRepositorioSesiones, RepositorioSesiones>();
+
+// Si no hay clave configurada, crea una nueva cada vez que arranca. Así nunca se usa
+// una clave conocida. Al reiniciar la API, los usuarios tienen que volver a entrar.
+if (string.IsNullOrWhiteSpace(builder.Configuration["Jwt:Clave"]))
+    builder.Configuration["Jwt:Clave"] = Convert.ToBase64String(RandomNumberGenerator.GetBytes(64));
 
 // Autenticación con JWT
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
@@ -110,11 +117,22 @@ builder.Services.AddCors(opciones =>
 var app = builder.Build();
 
 // Aplica las migraciones y crea los datos de prueba.
-using (var alcance = app.Services.CreateScope())
+// La base gratuita de Azure se duerme y tarda en despertar, por eso hago varios intentos.
+for (var intento = 1; ; intento++)
 {
-    var contexto = alcance.ServiceProvider.GetRequiredService<AppDbContext>();
-    await contexto.Database.MigrateAsync();
-    await SembradorDeDatos.SembrarAsync(contexto);
+    try
+    {
+        using var alcance = app.Services.CreateScope();
+        var contexto = alcance.ServiceProvider.GetRequiredService<AppDbContext>();
+        await contexto.Database.MigrateAsync();
+        await SembradorDeDatos.SembrarAsync(contexto, app.Configuration.GetValue<bool>("Demo"));
+        break;
+    }
+    catch (SqlException error) when (intento < 6)
+    {
+        Console.WriteLine($"La base de datos no responde (intento {intento}): {error.Message}");
+        await Task.Delay(TimeSpan.FromSeconds(10));
+    }
 }
 
 // Swagger solo en desarrollo, para no mostrar los endpoints en producción.
