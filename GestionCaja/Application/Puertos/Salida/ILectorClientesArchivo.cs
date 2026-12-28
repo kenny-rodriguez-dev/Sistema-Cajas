@@ -1,6 +1,6 @@
 ﻿using Application.Dtos;
 
-namespace Application.Interfaces;
+namespace Application.Puertos.Salida;
 
 public interface ILectorClientesArchivo
 {

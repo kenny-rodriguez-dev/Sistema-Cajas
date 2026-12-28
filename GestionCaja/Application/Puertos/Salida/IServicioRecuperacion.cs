@@ -1,4 +1,4 @@
-﻿namespace Application.Interfaces;
+﻿namespace Application.Puertos.Salida;
 
 public interface IServicioRecuperacion
 {

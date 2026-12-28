@@ -1,7 +1,7 @@
 ﻿using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using System.Data;
-using Application.Interfaces;
+using Application.Puertos.Salida;
 using Domain.Entities;
 using Infrastructure.Data;
 

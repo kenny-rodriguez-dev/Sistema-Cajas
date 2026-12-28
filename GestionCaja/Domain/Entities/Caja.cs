@@ -2,6 +2,8 @@
 
 public class Caja
 {
+    public const int MaximoCajeros = 2;
+
     public int Id { get; set; }
     public string Nombre { get; set; } = string.Empty;
     public bool Activo { get; set; } = true;

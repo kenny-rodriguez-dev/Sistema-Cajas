@@ -1,5 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using Application.Interfaces;
+using Application.Puertos.Salida;
 using Domain.Entities;
 using Infrastructure.Data;
 

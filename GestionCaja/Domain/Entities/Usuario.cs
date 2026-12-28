@@ -58,4 +58,12 @@ public class Usuario
         IntentosFallidos = 0;
         BloqueadoHasta = null;
     }
+
+    public bool EsAdministrador() => RolId == Rol.Administrador;
+
+    public void Aprobar(int administradorId)
+    {
+        Aprobado = true;
+        AprobadoPorUsuarioId = administradorId;
+    }
 }

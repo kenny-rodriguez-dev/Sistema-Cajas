@@ -3,4 +3,5 @@
   <Project Path="Backend/Backend.csproj" />
   <Project Path="Domain/Domain.csproj" Id="c8243f73-c57c-45fe-8d37-3b9d41d1c1c0" />
   <Project Path="Infrastructure/Infrastructure.csproj" Id="8a242a33-021d-4871-917d-15347a8a05ba" />
+  <Project Path="Pruebas/Pruebas.csproj" />
 </Solution>

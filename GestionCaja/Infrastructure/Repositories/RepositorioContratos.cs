@@ -1,5 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using Application.Interfaces;
+using Application.Puertos.Salida;
 using Domain.Entities;
 using Infrastructure.Data;
 
@@ -76,7 +76,7 @@ public class RepositorioContratos : IRepositorioContratos
         {
             // Primero marco el anterior como sustituido, porque solo puede haber
             // un contrato activo por cliente.
-            anterior.Estado = "SUS";
+            anterior.Sustituir();
             await _contexto.SaveChangesAsync();
 
             _contexto.Contratos.Add(nuevo);

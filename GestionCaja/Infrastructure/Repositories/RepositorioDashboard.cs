@@ -1,7 +1,7 @@
 ﻿using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Application.Dtos;
-using Application.Interfaces;
+using Application.Puertos.Salida;
 using Infrastructure.Data;
 
 namespace Infrastructure.Repositories;

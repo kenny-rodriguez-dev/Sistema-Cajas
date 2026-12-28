@@ -31,4 +31,17 @@ public class Turno
     // PEN = pendiente, ATE = atendido, CAN = cancelado.
     // Son valores fijos, por eso uso un CHECK en la base y no otra tabla.
     public string Estado { get; set; } = "PEN";
+
+    // Código del turno: 2 letras y 4 números.
+    public static string CrearCodigo(string tipo, int numero) => $"{tipo}{numero:D4}";
+
+    public void Atender(int cajeroId, DateTime ahora)
+    {
+        Estado = "ATE";
+        AtendidoPorUsuarioId = cajeroId;
+        FechaHoraAtencion = ahora;
+    }
+
+    // El número no se reutiliza: si se cancela el AC0005, sigue el AC0006.
+    public void Cancelar() => Estado = "CAN";
 }

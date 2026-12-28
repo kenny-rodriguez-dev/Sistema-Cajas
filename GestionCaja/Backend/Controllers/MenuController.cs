@@ -1,43 +1,16 @@
-﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using System.Security.Claims;
-using Infrastructure.Data;
-using Application.Dtos;
+using Application.Puertos.Entrada;
 
 namespace Backend.Controllers;
 
-[ApiController]
-[Route("api/[controller]")]
 [Authorize]
-public class MenuController : ControllerBase
+public class MenuController : ControladorBase
 {
-    private readonly AppDbContext _contexto;
+    private readonly IConsultaMenu _menu;
 
-    public MenuController(AppDbContext contexto)
-    {
-        _contexto = contexto;
-    }
+    public MenuController(IConsultaMenu menu) => _menu = menu;
 
     [HttpGet]
-    public async Task<IActionResult> ObtenerMenu()
-    {
-        // El rol sale del token. Si llegara por la URL, cualquiera podría cambiarlo.
-        var nombreRol = User.FindFirst(ClaimTypes.Role)?.Value;
-
-        if (string.IsNullOrEmpty(nombreRol))
-            return Forbid();
-
-        var opciones = await _contexto.OpcionesMenuRoles
-            .Where(x => x.Rol.Nombre == nombreRol && x.OpcionMenu.Activo)
-            .OrderBy(x => x.OpcionMenu.Orden)
-            .Select(x => new OpcionMenuDto
-            {
-                Etiqueta = x.OpcionMenu.Etiqueta,
-                Ruta = x.OpcionMenu.Ruta
-            })
-            .ToListAsync();
-
-        return Ok(opciones);
-    }
+    public async Task<IActionResult> ObtenerMenu() => Ok(await _menu.ObtenerAsync(RolActual));
 }

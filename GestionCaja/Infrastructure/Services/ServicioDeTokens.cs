@@ -3,11 +3,12 @@ using System.Security.Claims;
 using System.Text;
 using Microsoft.Extensions.Configuration;
 using Microsoft.IdentityModel.Tokens;
+using Application.Puertos.Salida;
 using Domain.Entities;
 
 namespace Infrastructure.Services;
 
-public class ServicioDeTokens
+public class ServicioDeTokens : IGeneradorDeTokens
 {
     private readonly IConfiguration _configuracion;
 

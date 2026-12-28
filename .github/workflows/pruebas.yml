@@ -1,0 +1,38 @@
+name: Pruebas
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  api:
+    name: API y pruebas
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet build GestionCaja/GestionCaja.slnx --configuration Release
+      - run: dotnet test GestionCaja/Pruebas --configuration Release --no-build
+
+  frontends:
+    name: ${{ matrix.carpeta }}
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        carpeta: [frontend, frontend-angular]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - run: npm install --global npm@11
+      - run: npm ci
+        working-directory: ${{ matrix.carpeta }}
+      - run: npm run build
+        working-directory: ${{ matrix.carpeta }}

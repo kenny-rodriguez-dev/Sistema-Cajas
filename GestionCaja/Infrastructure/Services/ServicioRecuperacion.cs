@@ -1,5 +1,5 @@
 ﻿using System.Security.Cryptography;
-using Application.Interfaces;
+using Application.Puertos.Salida;
 
 namespace Infrastructure.Services;
 

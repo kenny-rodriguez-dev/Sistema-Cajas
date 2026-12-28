@@ -1,6 +1,6 @@
 ﻿using ClosedXML.Excel;
 using Application.Dtos;
-using Application.Interfaces;
+using Application.Puertos.Salida;
 
 namespace Infrastructure.Services;
 

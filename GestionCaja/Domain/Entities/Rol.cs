@@ -2,6 +2,9 @@
 
 public class Rol
 {
+    // Id del rol Administrador en la base.
+    public const int Administrador = 1;
+
     public int Id { get; set; }
 
     // Administrador, Gestor o Cajero.

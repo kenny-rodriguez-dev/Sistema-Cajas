@@ -1,13 +1,16 @@
-using System.Security.Cryptography;
+﻿using System.Security.Cryptography;
 using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
-using Application.Interfaces;
+using Application.CasosDeUso;
+using Application.Puertos.Entrada;
+using Application.Puertos.Salida;
 using Infrastructure.Data;
 using Infrastructure.Repositories;
 using Infrastructure.Services;
+using Backend.Errores;
 using Backend.OpenApi;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -33,22 +36,43 @@ builder.Services.AddOpenApi(opciones =>
 builder.Services.AddDbContext<AppDbContext>(opciones =>
     opciones.UseSqlServer(builder.Configuration.GetConnectionString("BaseDeDatos")));
 
-// Servicios
-builder.Services.AddScoped<ServicioDeTokens>();
-builder.Services.AddScoped<IServicioRecuperacion, ServicioRecuperacion>();
-builder.Services.AddScoped<ILectorClientesArchivo, LectorClientesExcel>();
-builder.Services.AddScoped<ILectorUsuariosArchivo, LectorUsuariosExcel>();
+// Aquí se conecta cada puerto con su adaptador. Es el único lugar que conoce las dos partes.
 
-// Repositorios
-builder.Services.AddScoped<IRepositorioClientes, RepositorioClientes>();
+// Puertos de entrada: lo que se puede hacer con el sistema.
+builder.Services.AddScoped<IAutenticacion, Autenticacion>();
+builder.Services.AddScoped<IGestionUsuarios, GestionUsuarios>();
+builder.Services.AddScoped<IGestionCajas, GestionCajas>();
+builder.Services.AddScoped<IGestionTurnos, GestionTurnos>();
+builder.Services.AddScoped<IGestionClientes, GestionClientes>();
+builder.Services.AddScoped<IGestionContratos, GestionContratos>();
+builder.Services.AddScoped<IGestionPagos, GestionPagos>();
+builder.Services.AddScoped<IConsultaDashboard, ConsultaDashboard>();
+builder.Services.AddScoped<IConsultaMenu, ConsultaMenu>();
+
+// Puertos de salida: base de datos.
 builder.Services.AddScoped<IRepositorioUsuarios, RepositorioUsuarios>();
+builder.Services.AddScoped<IRepositorioSesiones, RepositorioSesiones>();
+builder.Services.AddScoped<IRepositorioRecuperacion, RepositorioRecuperacion>();
 builder.Services.AddScoped<IRepositorioCajas, RepositorioCajas>();
 builder.Services.AddScoped<IRepositorioTurnos, RepositorioTurnos>();
+builder.Services.AddScoped<IRepositorioClientes, RepositorioClientes>();
 builder.Services.AddScoped<IRepositorioContratos, RepositorioContratos>();
 builder.Services.AddScoped<IRepositorioPagos, RepositorioPagos>();
 builder.Services.AddScoped<IRepositorioDashboard, RepositorioDashboard>();
-builder.Services.AddScoped<IRepositorioRecuperacion, RepositorioRecuperacion>();
-builder.Services.AddScoped<IRepositorioSesiones, RepositorioSesiones>();
+builder.Services.AddScoped<IRepositorioMenu, RepositorioMenu>();
+
+// Puertos de salida: tokens, contraseñas, archivos y avisos.
+builder.Services.AddScoped<IGeneradorDeTokens, ServicioDeTokens>();
+builder.Services.AddScoped<IProtectorDeClaves, ProtectorDeClaves>();
+builder.Services.AddScoped<IServicioRecuperacion, ServicioRecuperacion>();
+builder.Services.AddScoped<INotificadorRecuperacion, NotificadorRecuperacionConsola>();
+builder.Services.AddScoped<ILectorClientesArchivo, LectorClientesExcel>();
+builder.Services.AddScoped<ILectorUsuariosArchivo, LectorUsuariosExcel>();
+builder.Services.AddSingleton(TimeProvider.System);
+
+// Convierte los errores en respuestas con su mensaje.
+builder.Services.AddExceptionHandler<ManejadorDeErrores>();
+builder.Services.AddProblemDetails();
 
 // Si no hay clave configurada, crea una nueva cada vez que arranca. Así nunca se usa
 // una clave conocida. Al reiniciar la API, los usuarios tienen que volver a entrar.
@@ -85,10 +109,10 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
                     return;
                 }
 
-                var sesiones = contexto.HttpContext.RequestServices
-                    .GetRequiredService<IRepositorioSesiones>();
+                var autenticacion = contexto.HttpContext.RequestServices
+                    .GetRequiredService<IAutenticacion>();
 
-                if (!await sesiones.EstaActivaAsync(jti, DateTime.UtcNow))
+                if (!await autenticacion.SesionActivaAsync(jti))
                     contexto.Fail("La sesión fue cerrada");
             }
         };
@@ -134,6 +158,8 @@ for (var intento = 1; ; intento++)
         await Task.Delay(TimeSpan.FromSeconds(10));
     }
 }
+
+app.UseExceptionHandler();
 
 // Swagger solo en desarrollo, para no mostrar los endpoints en producción.
 if (app.Environment.IsDevelopment())
