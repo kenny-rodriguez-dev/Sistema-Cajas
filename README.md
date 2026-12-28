@@ -8,11 +8,24 @@ Proyecto de práctica propio, basado en el enunciado de una prueba técnica. **U
 
 ---
 
+## Pruébalo en línea
+
+| Qué | Dónde |
+|---|---|
+| Versión en Next.js | https://gestion-caja-next.vercel.app |
+| Versión en Angular | https://gestion-caja-angular.vercel.app |
+
+En la pantalla de inicio hay un botón para entrar como Administrador, Gestor o Cajero. Las dos páginas usan la misma API y la misma base de datos, así que lo que cambias en una se ve en la otra.
+
+La API y la base están en los planes gratuitos de Azure, que se apagan cuando nadie los usa. La primera vez puede tardar un par de minutos en responder. Los clientes son inventados: **no escribas datos reales**.
+
+---
+
 ## Arranque rápido
 
 ```bash
-git clone <url-del-repositorio>
-cd proyecto-caja
+git clone https://github.com/kenny-rodriguez-dev/Sistema-Cajas.git
+cd Sistema-Cajas
 docker compose up --build
 ```
 
@@ -23,7 +36,7 @@ docker compose up --build
 | API | http://localhost:5000 |
 | Documentación Swagger | http://localhost:5000/swagger |
 
-La base de datos se crea sola: al arrancar, la aplicación aplica sus migraciones y siembra los usuarios de prueba.
+La base de datos se crea sola: al arrancar, la aplicación aplica sus migraciones y agrega los usuarios de prueba, con algunos clientes, contratos, pagos y turnos de ejemplo.
 
 > Si tu equipo tiene poca memoria, construye las imágenes de una en una (`docker compose build backend`, luego `frontend`, luego `frontend-angular`) y después `docker compose up -d`. Construirlas en paralelo puede agotar la memoria de Docker.
 
@@ -103,11 +116,13 @@ Antes de cambiar de un archivo compose a otro, baja el anterior (`docker compose
 }
 ```
 
+Si no pones `Jwt:Clave`, la API crea una nueva cada vez que arranca y los usuarios tienen que volver a iniciar sesión.
+
 `FrontendUrl` decide a qué frontend apuntan los enlaces de recuperación de contraseña. Los orígenes permitidos por CORS son una lista aparte, en `Cors:OrigenesPermitidos` de `appsettings.json`.
 
 **Frontend Next.js** — copia `frontend/.env.example` como `frontend/.env.local`.
 
-**Frontend Angular** — la URL del backend está en `frontend-angular/src/environments/`.
+**Frontend Angular** — la URL del backend está en `frontend-angular/src/environments/`. El archivo `environment.vercel.ts` es el de la página publicada.
 
 **Migraciones** (Consola del Administrador de paquetes, proyecto predeterminado `Infrastructure`):
 
