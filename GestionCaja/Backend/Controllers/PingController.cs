@@ -1,21 +1,16 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
+using Infrastructure.Data;
 
 namespace Backend.Controllers;
 
-[ApiController]
-
-[Route("api/[controller]")]
-
-public class PingController : ControllerBase
+// Para comprobar que la API responde y si la base de datos ya está lista.
+public class PingController : ControladorBase
 {
     [HttpGet]
-    // Para comprobar que la API responde.
-    public IActionResult Get()
+    public IActionResult Get([FromServices] PreparacionDeLaBase preparacion) => Ok(new
     {
-        return Ok(new
-        {
-            mensaje = "El backend está vivo",
-            hora = DateTime.UtcNow
-        });
-    }
+        mensaje = "El backend está vivo",
+        baseDeDatosLista = preparacion.Lista.IsCompletedSuccessfully,
+        hora = DateTime.UtcNow
+    });
 }

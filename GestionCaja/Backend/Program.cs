@@ -1,7 +1,6 @@
 ﻿using System.Security.Cryptography;
 using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Application.CasosDeUso;
@@ -69,6 +68,10 @@ builder.Services.AddScoped<INotificadorRecuperacion, NotificadorRecuperacionCons
 builder.Services.AddScoped<ILectorClientesArchivo, LectorClientesExcel>();
 builder.Services.AddScoped<ILectorUsuariosArchivo, LectorUsuariosExcel>();
 builder.Services.AddSingleton(TimeProvider.System);
+
+// Prepara la base de datos en segundo plano, sin detener el arranque.
+builder.Services.AddSingleton<PreparacionDeLaBase>();
+builder.Services.AddHostedService(servicios => servicios.GetRequiredService<PreparacionDeLaBase>());
 
 // Convierte los errores en respuestas con su mensaje.
 builder.Services.AddExceptionHandler<ManejadorDeErrores>();
@@ -140,25 +143,6 @@ builder.Services.AddCors(opciones =>
 
 var app = builder.Build();
 
-// Aplica las migraciones y crea los datos de prueba.
-// La base gratuita de Azure se duerme y tarda en despertar, por eso hago varios intentos.
-for (var intento = 1; ; intento++)
-{
-    try
-    {
-        using var alcance = app.Services.CreateScope();
-        var contexto = alcance.ServiceProvider.GetRequiredService<AppDbContext>();
-        await contexto.Database.MigrateAsync();
-        await SembradorDeDatos.SembrarAsync(contexto, app.Configuration.GetValue<bool>("Demo"));
-        break;
-    }
-    catch (SqlException error) when (intento < 6)
-    {
-        Console.WriteLine($"La base de datos no responde (intento {intento}): {error.Message}");
-        await Task.Delay(TimeSpan.FromSeconds(10));
-    }
-}
-
 app.UseExceptionHandler();
 
 // Swagger solo en desarrollo, para no mostrar los endpoints en producción.
@@ -178,6 +162,17 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseCors(PoliticaCors);
+
+// Mientras la base se prepara, las peticiones esperan. El ping no, porque no la usa.
+app.Use(async (contexto, siguiente) =>
+{
+    if (!contexto.Request.Path.StartsWithSegments("/api/ping"))
+        await contexto.RequestServices.GetRequiredService<PreparacionDeLaBase>()
+            .Lista.WaitAsync(contexto.RequestAborted);
+
+    await siguiente();
+});
+
 app.UseAuthentication();
 app.UseAuthorization();
 
