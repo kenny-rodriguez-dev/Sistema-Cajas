@@ -124,11 +124,16 @@ Una migración que ya se aplicó **no se edita nunca**: cualquier cambio va en u
 
 ```
 proyecto-caja/
-├── GestionCaja/                 Solución .NET, arquitectura por capas
-│   ├── Domain/                  Entidades. No depende de nada
-│   ├── Application/             DTOs e interfaces. Depende de Domain
-│   ├── Infrastructure/          EF Core, repositorios, migraciones
-│   └── Backend/                 Controladores, middleware, Program.cs
+├── GestionCaja/                 Solución .NET, arquitectura hexagonal
+│   ├── Domain/                  Entidades y sus reglas. No depende de nada
+│   ├── Application/
+│   │   ├── Puertos/Entrada/     Lo que se puede hacer con el sistema (interfaces)
+│   │   ├── Puertos/Salida/      Lo que el sistema necesita de afuera (interfaces)
+│   │   ├── CasosDeUso/          Las reglas: turnos, contratos, pagos, login...
+│   │   └── Dtos/
+│   ├── Infrastructure/          Adaptadores de salida: EF Core, Excel, JWT, BCrypt
+│   ├── Backend/                 Adaptadores de entrada: controladores y Program.cs
+│   └── Pruebas/                 Pruebas de las reglas, sin base de datos
 ├── frontend/                    Next.js (App Router)
 ├── frontend-angular/            Angular 22 (standalone, signals, zoneless)
 ├── docker-compose.yml
@@ -138,7 +143,31 @@ proyecto-caja/
 └── GestionCaja.postman_collection.json
 ```
 
-**Regla de dependencias:** cada capa solo depende de las de adentro. No es una convención: lo imponen las referencias entre proyectos, así que el compilador lo hace cumplir. Cuando `Application` necesita algo de `Infrastructure`, declara una interfaz que `Infrastructure` implementa.
+### Arquitectura hexagonal (puertos y adaptadores)
+
+La idea es que las reglas del negocio queden en el centro y no sepan de dónde vienen los datos ni dónde se guardan.
+
+```
+Controlador  →  IGestionTurnos  →  GestionTurnos  →  IRepositorioTurnos  →  RepositorioTurnos  →  SQL Server
+ (adaptador      (puerto de         (caso de uso)      (puerto de salida)     (adaptador de
+  de entrada)     entrada)                                                     salida)
+```
+
+- **Puerto:** una interfaz. Dice qué se puede hacer, pero no cómo.
+- **Adaptador:** la clase que conecta ese puerto con algo real, como HTTP, SQL Server o un archivo de Excel.
+- **`Program.cs`** es el único lugar donde se decide qué adaptador usa cada puerto.
+
+Por ejemplo, el enlace para recuperar la contraseña hoy se imprime en la consola (`NotificadorRecuperacionConsola`). Para enviarlo por correo solo hay que crear otra clase que cumpla `INotificadorRecuperacion` y cambiar una línea en `Program.cs`. Las reglas no se tocan.
+
+`Application` solo tiene referencia a `Domain`, así que si alguien intenta usar Entity Framework dentro de un caso de uso, el proyecto no compila. También hay una prueba que lo revisa.
+
+### Pruebas
+
+```bash
+dotnet test GestionCaja/Pruebas
+```
+
+Los casos de uso se prueban con repositorios que guardan los datos en listas, por eso no necesitan SQL Server y tardan menos de un segundo. Cubren el bloqueo por intentos, la recuperación de contraseña, las cajas, los turnos, el cambio de plan y los pagos. GitHub las ejecuta cada vez que subo un cambio.
 
 ### Dos frontends, un backend
 
@@ -177,7 +206,7 @@ El backend no cambia en nada entre uno y otro.
 |---|---|---|
 | 1. Formulario | Navegador | Campos obligatorios antes de enviar |
 | 2. DTO | `[ApiController]` + DataAnnotations | Formato, longitud, expresiones regulares |
-| 3. Negocio | Controladores y repositorios | "Esa identificación ya está registrada" |
+| 3. Negocio | Entidades y casos de uso | "Esa identificación ya está registrada" |
 | 4. Base de datos | Índices únicos, CHECK, FK | Índice único filtrado sobre sesiones abiertas |
 
 La capa 1 es comodidad para el usuario; la 2 es seguridad real. Las capas 3 y 4 cubren reglas que no se pueden validar mirando un dato aislado.
@@ -224,4 +253,4 @@ Los dos están en `stored-procedures.sql` y se crean con las migraciones.
 - **El token se guarda en `localStorage`**, accesible desde JavaScript. Una cookie `httpOnly` sería más resistente a XSS, a cambio de más complejidad entre dominios.
 - **El lector de CSV es básico:** no maneja campos que contengan punto y coma entre comillas. Para producción correspondería CsvHelper.
 - **La carga masiva de usuarios no escala:** BCrypt tarda unos 100 ms por contraseña, a propósito. Quinientos usuarios serían cincuenta segundos. Para volúmenes grandes habría que procesarla en segundo plano.
-- **No hay pruebas automatizadas.** Las primeras candidatas son la sustitución de contratos, la generación de turnos y el bloqueo por intentos. La entidad `Usuario` ya está preparada: sus métodos reciben la hora como parámetro, así que se pueden probar sin esperar el tiempo real.
+- **Las pruebas cubren las reglas, no las pantallas.** Falta agregar pruebas automáticas de los dos frontends.
