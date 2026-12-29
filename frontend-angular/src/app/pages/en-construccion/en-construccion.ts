@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
 
+// Aviso para las rutas que no existen.
 @Component({
   selector: 'app-en-construccion',
   standalone: true,

@@ -5,6 +5,7 @@ import { TurnosService } from '../../services/turnos.service';
 import { UsuariosService } from '../../services/usuarios.service';
 import { CajaDetalle, CajeroAsignado, UsuarioLista } from '../../models/modelos';
 
+// Pantalla para decidir qué cajeros usan cada caja.
 @Component({
     selector: 'app-asignacion-cajas',
     templateUrl: './asignacion-cajas.html',
@@ -48,6 +49,7 @@ export class AsignacionCajas {
         });
     }
 
+    // Cajeros que todavía no están en esa caja.
     disponiblesPara(caja: CajaDetalle): UsuarioLista[] {
         const ids = new Set(caja.cajerosAsignados.map((c) => c.id));
         return this.cajeros().filter((c) => !ids.has(c.id));
@@ -58,6 +60,7 @@ export class AsignacionCajas {
         this.seleccion.update((actual) => ({ ...actual, [cajaId]: valor }));
     }
 
+    // Hace la petición, muestra el mensaje y recarga la lista.
     private ejecutar(accion: Observable<{ mensaje: string }>): void {
         this.ocupado.set(true);
         this.error.set(null);

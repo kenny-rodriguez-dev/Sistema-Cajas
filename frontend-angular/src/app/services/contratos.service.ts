@@ -5,6 +5,7 @@ import { ContratoDto, FormaPagoDto, ServicioDto } from '../models/modelos';
 
 type Mensaje = { mensaje: string };
 
+// Peticiones de contratos.
 @Injectable({ providedIn: 'root' })
 export class ContratosService {
     private http = inject(HttpClient);

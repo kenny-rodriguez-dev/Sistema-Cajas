@@ -2,6 +2,7 @@
 
 namespace Application.Dtos;
 
+// Cajero que se asigna a una caja.
 public class AsignarCajeroDto
 {
     [Required]

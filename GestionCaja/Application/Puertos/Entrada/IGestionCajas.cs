@@ -2,6 +2,7 @@ using Application.Dtos;
 
 namespace Application.Puertos.Entrada;
 
+// Lo que se puede hacer con las cajas.
 public interface IGestionCajas
 {
     Task<List<CajaDto>> ListarAsync();

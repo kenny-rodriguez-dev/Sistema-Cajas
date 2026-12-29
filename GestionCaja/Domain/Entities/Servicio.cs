@@ -1,5 +1,6 @@
 ﻿namespace Domain.Entities;
 
+// Plan de internet, con su velocidad y su precio.
 public class Servicio
 {
     public int Id { get; set; }

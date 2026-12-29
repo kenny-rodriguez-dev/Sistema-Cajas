@@ -2,6 +2,7 @@
 
 namespace Application.Puertos.Salida;
 
+// Lo que se necesita de la base de datos para las cajas.
 public interface IRepositorioCajas
 {
     Task<List<Caja>> ListarConDetalleAsync();

@@ -3,6 +3,7 @@ using Application.Puertos.Salida;
 
 namespace Infrastructure.Services;
 
+// Crea y revisa el token del enlace para cambiar la contraseña.
 public class ServicioRecuperacion : IServicioRecuperacion
 {
     public (string tokenPlano, string tokenHash) GenerarToken()

@@ -7,6 +7,7 @@ import {
 
 type Mensaje = { mensaje: string };
 
+// Peticiones de usuarios.
 @Injectable({ providedIn: 'root' })
 export class UsuariosService {
     private http = inject(HttpClient);

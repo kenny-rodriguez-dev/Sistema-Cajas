@@ -2,6 +2,7 @@
 
 namespace Application.Puertos.Salida;
 
+// Guarda y busca las sesiones de los usuarios.
 public interface IRepositorioSesiones
 {
     Task CrearAsync(SesionUsuario sesion);

@@ -1,5 +1,6 @@
 ﻿namespace Domain.Entities;
 
+// Turno de un cliente en una caja.
 public class Turno
 {
     public int Id { get; set; }

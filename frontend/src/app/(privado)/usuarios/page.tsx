@@ -28,6 +28,7 @@ function hora(iso: string): string {
     return new Date(iso).toLocaleTimeString('es-EC', { hour: '2-digit', minute: '2-digit' });
 }
 
+// Pantalla para crear, aprobar, editar e importar usuarios.
 export default function UsuariosPage() {
     const [usuarios, setUsuarios] = useState<Usuario[]>([]);
     const [nuevo, setNuevo] = useState(VACIO);
@@ -47,6 +48,7 @@ export default function UsuariosPage() {
     const [archivo, setArchivo] = useState<File | null>(null);
     const [erroresCarga, setErroresCarga] = useState<ErrorFila[] | null>(null);
 
+    // Trae los usuarios.
     const cargar = useCallback(async () => {
         try {
             const r = await apiFetch('/api/usuarios');
@@ -150,6 +152,7 @@ export default function UsuariosPage() {
         }
     }
 
+    // Envía el archivo con varios usuarios.
     async function subir() {
         if (!archivo) { setError('Selecciona un archivo'); return; }
         setOcupado(true); limpiar();

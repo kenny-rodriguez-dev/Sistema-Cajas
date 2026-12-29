@@ -1,5 +1,6 @@
 ﻿namespace Domain.Entities;
 
+// Pago de un mes de servicio.
 public class Pago
 {
     public int Id { get; set; }

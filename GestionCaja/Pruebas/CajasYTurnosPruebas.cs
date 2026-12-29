@@ -5,6 +5,7 @@ using Domain.Errores;
 
 namespace Pruebas;
 
+// Pruebas de las cajas y de los turnos.
 public class CajasYTurnosPruebas
 {
     private const int Gestor = 9;

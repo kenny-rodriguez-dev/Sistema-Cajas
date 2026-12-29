@@ -6,6 +6,7 @@ using Domain.Errores;
 
 namespace Application.CasosDeUso;
 
+// Cobrar mensualidades y ver los pagos de un cliente.
 public class GestionPagos : IGestionPagos
 {
     private readonly IRepositorioPagos _pagos;
@@ -17,6 +18,7 @@ public class GestionPagos : IGestionPagos
         _cajas = cajas;
     }
 
+    // Registra el pago de un mes.
     public async Task<PagoRegistradoDto> RegistrarAsync(RegistrarPagoDto dto, int cajeroId)
     {
         // Para cobrar hay que tener una caja abierta.
@@ -58,6 +60,7 @@ public class GestionPagos : IGestionPagos
             $"Pago de {dto.Periodo} registrado: ${pago.Monto:F2}");
     }
 
+    // Todos los pagos de un cliente.
     public async Task<List<PagoDto>> HistorialDeClienteAsync(int clienteId) =>
         (await _pagos.ListarDeClienteAsync(clienteId))
             .Select(p => new PagoDto

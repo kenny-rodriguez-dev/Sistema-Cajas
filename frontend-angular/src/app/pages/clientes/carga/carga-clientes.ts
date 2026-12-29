@@ -3,6 +3,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { ClientesService } from '../../../services/clientes.service';
 import { ResultadoCarga } from '../../../models/modelos';
 
+// Sube un archivo con varios clientes.
 @Component({
   selector: 'app-carga-clientes',
   templateUrl: './carga-clientes.html',
@@ -24,6 +25,7 @@ export class CargaClientes {
     this.mensajeError.set(null);
   }
 
+  // Envía el archivo.
   subir(): void {
     const archivo = this.archivo();
     if (!archivo) {

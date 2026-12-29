@@ -1,5 +1,6 @@
 namespace Domain.Errores;
 
+// Tipos de error que puede devolver una regla.
 public enum TipoDeError
 {
     DatoInvalido,

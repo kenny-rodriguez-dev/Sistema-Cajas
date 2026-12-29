@@ -1,6 +1,7 @@
 import { Injectable, signal } from '@angular/core';
 import { Sesion } from '../models/modelos';
 
+// Guarda la sesión en el navegador.
 @Injectable({ providedIn: 'root' })
 export class SesionService {
     private readonly CLAVE = 'sesion';

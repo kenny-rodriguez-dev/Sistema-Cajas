@@ -7,6 +7,7 @@ using Infrastructure.Data;
 
 namespace Infrastructure.Repositories;
 
+// Consultas de los turnos.
 public class RepositorioTurnos : IRepositorioTurnos
 {
     private readonly AppDbContext _contexto;

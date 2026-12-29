@@ -9,6 +9,7 @@ import { PagosService } from '../../services/pagos.service';
 import { TurnosService } from '../../services/turnos.service';
 import { Cliente, ContratoDto, FormaPagoDto, PagoDto, ServicioDto } from '../../models/modelos';
 
+// Pantalla del cajero: contratar, cobrar, cambiar de plan y cancelar.
 @Component({
     selector: 'app-atencion',
     imports: [RouterLink, DatePipe, CurrencyPipe],
@@ -83,6 +84,7 @@ export class Atencion {
         this.error.set(null);
     }
 
+    // Trae los contratos y los pagos del cliente.
     private cargarCliente(id: number): void {
         forkJoin({
             contratos: this.contratosService.historial(id),
@@ -95,6 +97,7 @@ export class Atencion {
         });
     }
 
+    // Busca al cliente por su identificación.
     buscar(): void {
         this.limpiar();
         this.cliente.set(null);
@@ -120,6 +123,7 @@ export class Atencion {
         });
     }
 
+    // Hace la petición, muestra el mensaje y vuelve a cargar al cliente.
     private ejecutar(accion: Observable<{ mensaje: string }>): void {
         const c = this.cliente();
         if (!c) return;
@@ -182,6 +186,7 @@ export class Atencion {
         this.ejecutar(this.contratosService.cancelar(contrato.id));
     }
 
+    // Color de cada estado.
     claseEstado(estado: string): string {
         return {
             VIG: 'bg-green-100 text-green-800',

@@ -2,6 +2,7 @@
 
 namespace Application.Dtos;
 
+// Datos para crear un contrato.
 public class CrearContratoDto
 {
     [Required]
@@ -20,6 +21,7 @@ public class CrearContratoDto
     public int MesesDuracion { get; set; } = 12;
 }
 
+// Plan nuevo del cliente.
 public class CambiarServicioDto
 {
     [Required]
@@ -27,6 +29,7 @@ public class CambiarServicioDto
     public int NuevoServicioId { get; set; }
 }
 
+// Forma de pago nueva.
 public class CambiarFormaPagoDto
 {
     [Required]
@@ -34,6 +37,7 @@ public class CambiarFormaPagoDto
     public int NuevaFormaPagoId { get; set; }
 }
 
+// Contrato como lo ve la pantalla.
 public class ContratoDto
 {
     public int Id { get; set; }

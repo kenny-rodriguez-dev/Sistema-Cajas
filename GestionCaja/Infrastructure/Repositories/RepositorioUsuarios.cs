@@ -5,6 +5,7 @@ using Infrastructure.Data;
 
 namespace Infrastructure.Repositories;
 
+// Consultas de los usuarios.
 public class RepositorioUsuarios : IRepositorioUsuarios
 {
     private readonly AppDbContext _contexto;

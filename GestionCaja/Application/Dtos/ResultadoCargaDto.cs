@@ -1,5 +1,6 @@
 ﻿namespace Application.Dtos;
 
+// Error de una fila del archivo.
 public class ErrorFilaDto
 {
     // Número de fila como se ve en Excel, para encontrar el error rápido.
@@ -8,6 +9,7 @@ public class ErrorFilaDto
     public List<string> Errores { get; set; } = new();
 }
 
+// Resultado de importar un archivo.
 public class ResultadoCargaDto
 {
     public bool Exitoso { get; set; }

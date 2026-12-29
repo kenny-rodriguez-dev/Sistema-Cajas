@@ -18,6 +18,7 @@ type Turno = {
     estado: string;
 };
 
+// Pantalla del cajero para abrir su caja y atender turnos.
 export default function CajaPage() {
     const [cajas, setCajas] = useState<MiCaja[]>([]);
     const [miSesionCajaId, setMiSesionCajaId] = useState<number | null>(null);
@@ -27,6 +28,7 @@ export default function CajaPage() {
     const [cargando, setCargando] = useState(true);
     const [ocupado, setOcupado] = useState(false);
 
+    // Trae las cajas y los turnos.
     const cargar = useCallback(async () => {
         try {
             const [rCajas, rTurnos] = await Promise.all([

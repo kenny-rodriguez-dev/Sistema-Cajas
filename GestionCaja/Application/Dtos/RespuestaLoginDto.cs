@@ -1,5 +1,6 @@
 ﻿namespace Application.Dtos;
 
+// Lo que recibe el usuario al entrar.
 public class RespuestaLoginDto
 {
     public string Token { get; set; } = string.Empty;

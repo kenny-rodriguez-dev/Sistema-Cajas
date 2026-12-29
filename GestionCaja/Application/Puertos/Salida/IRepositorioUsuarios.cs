@@ -2,6 +2,7 @@
 
 namespace Application.Puertos.Salida;
 
+// Lo que se necesita de la base de datos para los usuarios.
 public interface IRepositorioUsuarios
 {
     Task<Usuario?> ObtenerConRolAsync(int usuarioId);

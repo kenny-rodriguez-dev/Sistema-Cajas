@@ -2,6 +2,7 @@ using Application.Dtos;
 
 namespace Application.Puertos.Entrada;
 
+// Lo que se puede hacer con los contratos.
 public interface IGestionContratos
 {
     Task<List<ServicioDto>> ListarServiciosAsync();

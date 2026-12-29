@@ -1,5 +1,6 @@
 ﻿namespace Domain.Entities;
 
+// Motivo del turno, por ejemplo pagar un servicio.
 public class TipoAtencion
 {
     public int Id { get; set; }

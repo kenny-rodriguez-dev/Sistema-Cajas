@@ -14,6 +14,7 @@ function clavesIguales(grupo: AbstractControl): ValidationErrors | null {
   return a === b ? null : { noCoinciden: true };
 }
 
+// Pantalla para poner la contraseña nueva.
 @Component({
   selector: 'app-restablecer',
   imports: [ReactiveFormsModule, RouterLink],

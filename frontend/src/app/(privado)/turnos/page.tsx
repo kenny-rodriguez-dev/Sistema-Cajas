@@ -22,6 +22,7 @@ const ETIQUETAS: Record<string, { texto: string; clase: string }> = {
     CAN: { texto: 'Cancelado', clase: 'bg-gray-100 text-gray-600' },
 };
 
+// Pantalla del gestor para crear y cancelar turnos.
 export default function TurnosPage() {
     const [cajas, setCajas] = useState<Caja[]>([]);
     const [tipos, setTipos] = useState<TipoAtencion[]>([]);
@@ -57,6 +58,7 @@ export default function TurnosPage() {
             .finally(() => setCargando(false));
     }, []);
 
+    // Crea el turno en la caja elegida.
     async function generar() {
         if (cajaId === '' || tipoId === '') {
             setError('Elige una caja y un tipo de atención');

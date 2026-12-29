@@ -2,6 +2,7 @@
 
 namespace Application.Puertos.Salida;
 
+// Lee clientes desde un Excel o un CSV.
 public interface ILectorClientesArchivo
 {
     // Devuelve el número de fila y sus datos. Usa el mismo DTO que el formulario

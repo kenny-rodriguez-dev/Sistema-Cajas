@@ -5,6 +5,7 @@ using Application.Puertos.Entrada;
 
 namespace Backend.Controllers;
 
+// Clientes: listar, buscar, crear, editar e importar.
 [Authorize(Roles = "Cajero")]
 public class ClientesController : ControladorBase
 {

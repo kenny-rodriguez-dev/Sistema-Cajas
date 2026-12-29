@@ -2,6 +2,7 @@
 
 namespace Application.Puertos.Salida;
 
+// Lo que se necesita de la base de datos para los turnos.
 public interface IRepositorioTurnos
 {
     Task<int> SiguienteNumeroAsync(int tipoAtencionId, DateOnly fecha);

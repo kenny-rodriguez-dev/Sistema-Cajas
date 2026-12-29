@@ -2,6 +2,7 @@
 
 namespace Domain.Entities;
 
+// Contrato de un cliente, con su plan y su forma de pago.
 public class Contrato
 {
     public int Id { get; set; }

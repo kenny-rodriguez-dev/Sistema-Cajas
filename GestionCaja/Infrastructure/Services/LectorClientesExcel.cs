@@ -4,6 +4,7 @@ using Application.Puertos.Salida;
 
 namespace Infrastructure.Services;
 
+// Lee los clientes de un Excel o de un CSV.
 public class LectorClientesExcel : ILectorClientesArchivo
 {
     public List<(int fila, CrearClienteDto dto)> Leer(Stream contenido, string extension)

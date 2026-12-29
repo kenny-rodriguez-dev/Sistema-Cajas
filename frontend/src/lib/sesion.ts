@@ -8,6 +8,7 @@ export type Sesion = {
 
 const CLAVE = 'sesion';
 
+// Guarda la sesión en el navegador.
 export function guardarSesion(sesion: Sesion): void {
     // En el servidor no existe localStorage.
     if (typeof window === 'undefined') return;
@@ -15,6 +16,7 @@ export function guardarSesion(sesion: Sesion): void {
     localStorage.setItem(CLAVE, JSON.stringify(sesion));
 }
 
+// Lee la sesión guardada.
 export function leerSesion(): Sesion | null {
     if (typeof window === 'undefined') return null;
 
@@ -29,6 +31,7 @@ export function leerSesion(): Sesion | null {
     }
 }
 
+// Borra la sesión al salir.
 export function borrarSesion(): void {
     if (typeof window === 'undefined') return;
     localStorage.removeItem(CLAVE);

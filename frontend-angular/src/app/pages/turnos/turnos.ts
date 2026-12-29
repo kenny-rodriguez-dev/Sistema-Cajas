@@ -5,6 +5,7 @@ import { forkJoin } from 'rxjs';
 import { TurnosService } from '../../services/turnos.service';
 import { CajaLista, TipoAtencion, Turno } from '../../models/modelos';
 
+// Pantalla del gestor para crear y cancelar turnos.
 @Component({
   selector: 'app-turnos',
   imports: [ReactiveFormsModule],
@@ -66,6 +67,7 @@ export class Turnos {
     });
   }
 
+  // Crea el turno en la caja elegida.
   generar(): void {
     this.error.set(null);
     this.ultimoCodigo.set(null);

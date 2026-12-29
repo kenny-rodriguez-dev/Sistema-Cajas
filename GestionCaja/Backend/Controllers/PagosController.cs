@@ -5,6 +5,7 @@ using Application.Puertos.Entrada;
 
 namespace Backend.Controllers;
 
+// Pagos: cobrar y ver el historial.
 [Authorize(Roles = "Cajero")]
 public class PagosController : ControladorBase
 {

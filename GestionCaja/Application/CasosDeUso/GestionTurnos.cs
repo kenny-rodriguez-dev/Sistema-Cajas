@@ -6,6 +6,7 @@ using Domain.Errores;
 
 namespace Application.CasosDeUso;
 
+// Crear, atender y cancelar turnos.
 public class GestionTurnos : IGestionTurnos
 {
     private readonly IRepositorioTurnos _turnos;
@@ -19,6 +20,7 @@ public class GestionTurnos : IGestionTurnos
         _reloj = reloj;
     }
 
+    // El gestor crea un turno para una caja.
     public async Task<TurnoCreadoDto> CrearAsync(CrearTurnoDto dto, int gestorId)
     {
         if (await _cajas.ObtenerAsync(dto.CajaId) is null)
@@ -60,6 +62,7 @@ public class GestionTurnos : IGestionTurnos
             })
             .ToList();
 
+    // El cajero marca el turno como atendido.
     public async Task<string> AtenderAsync(int turnoId, int cajeroId)
     {
         // Solo puede atender si tiene una caja abierta.

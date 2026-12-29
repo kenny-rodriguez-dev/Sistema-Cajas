@@ -2,6 +2,7 @@
 
 namespace Application.Puertos.Salida;
 
+// Lo que se necesita de la base de datos para los pagos.
 public interface IRepositorioPagos
 {
     Task<Contrato?> ObtenerContratoConServicioAsync(int contratoId);

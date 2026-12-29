@@ -4,6 +4,7 @@ import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { leerSesion } from '@/lib/sesion';
 
+// Página de inicio.
 export default function Home() {
   const router = useRouter();
 

@@ -5,6 +5,7 @@ using Application.Puertos.Entrada;
 
 namespace Backend.Controllers;
 
+// Cajas: asignar cajeros, abrir y cerrar.
 [Authorize]
 public class CajasController : ControladorBase
 {

@@ -3,6 +3,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
 
+// Pide el enlace para cambiar la contraseña.
 @Component({
   selector: 'app-recuperar',
   imports: [ReactiveFormsModule, RouterLink],

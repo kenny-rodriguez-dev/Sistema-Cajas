@@ -1,5 +1,6 @@
 ﻿namespace Domain.Entities;
 
+// Forma de pago, por ejemplo efectivo.
 public class FormaPago
 {
     public int Id { get; set; }

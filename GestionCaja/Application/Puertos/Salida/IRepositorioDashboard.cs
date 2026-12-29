@@ -2,6 +2,7 @@
 
 namespace Application.Puertos.Salida;
 
+// Números que se muestran en la bienvenida y en el dashboard.
 public interface IRepositorioDashboard
 {
     Task<DashboardDto> ObtenerIndicadoresAsync(DateTime desde, DateTime hasta);

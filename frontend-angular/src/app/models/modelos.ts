@@ -7,17 +7,20 @@ export interface RespuestaLogin {
     expira: string;
 }
 
+// Sesión que se guarda en el navegador.
 export interface Sesion {
     token: string;
     username: string;
     rol: string;
 }
 
+// Opción del menú.
 export interface OpcionMenu {
     etiqueta: string;
     ruta: string;
 }
 
+// Datos de la pantalla de bienvenida.
 export interface BienvenidaDto {
     username: string;
     rol: string;
@@ -126,6 +129,7 @@ export interface TipoAtencion {
     descripcion: string;
 }
 
+// Turno del día.
 export interface Turno {
     id: number;
     codigo: string;  // AC0001

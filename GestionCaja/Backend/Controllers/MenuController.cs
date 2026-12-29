@@ -4,6 +4,7 @@ using Application.Puertos.Entrada;
 
 namespace Backend.Controllers;
 
+// Menú lateral del usuario conectado.
 [Authorize]
 public class MenuController : ControladorBase
 {

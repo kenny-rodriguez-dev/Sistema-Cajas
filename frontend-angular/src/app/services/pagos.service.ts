@@ -3,6 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { environment } from '../../environments/environment';
 import { PagoDto } from '../models/modelos';
 
+// Peticiones de pagos.
 @Injectable({ providedIn: 'root' })
 export class PagosService {
     private http = inject(HttpClient);

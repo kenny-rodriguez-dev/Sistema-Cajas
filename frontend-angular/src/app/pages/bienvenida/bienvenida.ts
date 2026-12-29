@@ -3,6 +3,7 @@ import { DatePipe } from '@angular/common';
 import { DashboardService } from '../../services/dashboard.service';
 import { BienvenidaDto } from '../../models/modelos';
 
+// Primera pantalla después de entrar.
 @Component({
   selector: 'app-bienvenida',
   imports: [DatePipe],

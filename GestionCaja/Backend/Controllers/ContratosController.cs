@@ -5,6 +5,7 @@ using Application.Puertos.Entrada;
 
 namespace Backend.Controllers;
 
+// Contratos: crear, cambiar de plan o de forma de pago y cancelar.
 [Authorize(Roles = "Cajero")]
 public class ContratosController : ControladorBase
 {

@@ -4,6 +4,7 @@ import { Observable, forkJoin } from 'rxjs';
 import { TurnosService } from '../../services/turnos.service';
 import { MiCaja, Turno } from '../../models/modelos';
 
+// Pantalla del cajero para abrir su caja y atender turnos.
 @Component({
   selector: 'app-caja',
   templateUrl: './caja.html',

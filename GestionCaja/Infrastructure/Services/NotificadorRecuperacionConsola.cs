@@ -15,11 +15,11 @@ public class NotificadorRecuperacionConsola : INotificadorRecuperacion
     {
         var urlFrontend = _configuracion["FrontendUrl"] ?? "http://localhost:3000";
 
-        Console.WriteLine("════════════════════════════════════════════");
+        Console.WriteLine("--------------------------------------------");
         Console.WriteLine($"  RECUPERACIÓN para {usuario.Username} ({usuario.Correo})");
         Console.WriteLine($"  Enlace: {urlFrontend}/restablecer?token={token}");
         Console.WriteLine($"  Expira: {expira:HH:mm:ss} UTC");
-        Console.WriteLine("════════════════════════════════════════════");
+        Console.WriteLine("--------------------------------------------");
 
         return Task.CompletedTask;
     }

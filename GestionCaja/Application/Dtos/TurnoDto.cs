@@ -1,5 +1,6 @@
 ﻿namespace Application.Dtos;
 
+// Turno como lo ve la pantalla.
 public class TurnoDto
 {
     public int Id { get; set; }

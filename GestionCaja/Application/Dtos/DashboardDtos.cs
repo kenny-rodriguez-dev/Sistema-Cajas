@@ -32,6 +32,7 @@ public class DashboardDto
     public DateTime Hasta { get; set; }
 }
 
+// Cantidad de usuarios en cada estado.
 public class IndicadoresUsuariosDto
 {
     public int Total { get; set; }
@@ -52,6 +53,7 @@ public class IndicadoresUsuariosDto
     public int OperandoCaja { get; set; }
 }
 
+// Datos de cada caja.
 public class IndicadorCajaDto
 {
     public string Caja { get; set; } = string.Empty;

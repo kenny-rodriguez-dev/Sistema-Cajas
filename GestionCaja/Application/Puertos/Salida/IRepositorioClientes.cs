@@ -2,6 +2,7 @@
 
 namespace Application.Puertos.Salida;
 
+// Lo que se necesita de la base de datos para los clientes.
 public interface IRepositorioClientes
 {
     Task<List<Cliente>> ListarAsync(bool incluirInactivos);

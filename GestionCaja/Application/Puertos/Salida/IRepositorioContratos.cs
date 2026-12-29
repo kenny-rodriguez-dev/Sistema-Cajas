@@ -2,6 +2,7 @@
 
 namespace Application.Puertos.Salida;
 
+// Lo que se necesita de la base de datos para los contratos.
 public interface IRepositorioContratos
 {
     Task<Contrato?> ObtenerVigenteDeClienteAsync(int clienteId);

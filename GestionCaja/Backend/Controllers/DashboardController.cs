@@ -4,6 +4,7 @@ using Application.Puertos.Entrada;
 
 namespace Backend.Controllers;
 
+// Datos de la bienvenida y del dashboard.
 [Authorize]
 public class DashboardController : ControladorBase
 {

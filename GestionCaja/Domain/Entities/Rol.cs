@@ -1,5 +1,6 @@
 ﻿namespace Domain.Entities;
 
+// Rol del usuario. De esto depende lo que puede hacer.
 public class Rol
 {
     // Id del rol Administrador en la base.

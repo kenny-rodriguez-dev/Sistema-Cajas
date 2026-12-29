@@ -9,6 +9,7 @@ import { UsuariosService } from '../../services/usuarios.service';
 import { SesionService } from '../../services/sesion.service';
 import { ErrorFila, UsuarioLista } from '../../models/modelos';
 
+// Pantalla para crear, aprobar, editar e importar usuarios.
 @Component({
   selector: 'app-usuarios',
   imports: [ReactiveFormsModule, DatePipe],
@@ -184,6 +185,7 @@ export class Usuarios {
     });
   }
 
+  // Hace la petición, muestra el mensaje y recarga la lista.
   private ejecutar(accion: Observable<{ mensaje: string }>): void {
     this.limpiar();
     this.ocupado.set(true);
@@ -211,6 +213,7 @@ export class Usuarios {
     this.limpiar();
   }
 
+  // Envía el archivo con varios usuarios.
   subir(): void {
     const archivo = this.archivo();
     if (!archivo) return;

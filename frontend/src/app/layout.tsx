@@ -17,6 +17,7 @@ export const metadata: Metadata = {
   description: "Sistema de gestión de caja para una empresa de servicios de internet",
 };
 
+// Estructura que usan todas las páginas.
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html

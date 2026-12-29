@@ -1,5 +1,6 @@
 ﻿namespace Domain.Entities;
 
+// Caja donde se atiende a los clientes.
 public class Caja
 {
     public const int MaximoCajeros = 2;

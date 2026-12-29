@@ -37,6 +37,7 @@ function hoyTexto(): string {
     return new Date().toISOString().slice(0, 10);
 }
 
+// Cuadro con un número.
 function Indicador({
     etiqueta,
     valor,
@@ -54,6 +55,7 @@ function Indicador({
     );
 }
 
+// Números generales del sistema, para el administrador.
 export default function DashboardPage() {
     const [desde, setDesde] = useState(hoyTexto());
     const [hasta, setHasta] = useState(hoyTexto());

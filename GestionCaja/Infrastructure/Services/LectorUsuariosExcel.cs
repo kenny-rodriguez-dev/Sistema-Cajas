@@ -4,6 +4,7 @@ using Application.Puertos.Salida;
 
 namespace Infrastructure.Services;
 
+// Lee los usuarios de un Excel o de un CSV.
 public class LectorUsuariosExcel : ILectorUsuariosArchivo
 {
     // Columnas: Username | Password | Correo | RolId

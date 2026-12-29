@@ -29,6 +29,7 @@ const CAMPOS: { clave: keyof Edicion; etiqueta: string }[] = [
     { clave: 'referenciaDireccion', etiqueta: 'Referencia de la dirección' },
 ];
 
+// Lista de clientes, con búsqueda y edición.
 export default function ClientesPage() {
     const [clientes, setClientes] = useState<Cliente[]>([]);
     const [incluirInactivos, setIncluirInactivos] = useState(false);
@@ -46,6 +47,7 @@ export default function ClientesPage() {
     const [cargando, setCargando] = useState(true);
     const [ocupado, setOcupado] = useState(false);
 
+    // Trae los clientes.
     const cargar = useCallback(async (inactivos: boolean) => {
         try {
             const r = await apiFetch(`/api/clientes?incluirInactivos=${inactivos}`);
@@ -65,6 +67,7 @@ export default function ClientesPage() {
         setMensaje(null); setError(null); setErrores({});
     }
 
+    // Busca un cliente por su identificación.
     async function buscar() {
         limpiar();
         setEncontrado(null);
@@ -108,6 +111,7 @@ export default function ClientesPage() {
         setErrores({});
     }
 
+    // Errores que mandó el backend para un campo.
     function erroresDe(campo: string): string[] {
         const clave = Object.keys(errores).find((k) => k.toLowerCase() === campo.toLowerCase());
         return clave ? errores[clave] : [];
@@ -146,6 +150,7 @@ export default function ClientesPage() {
         }
     }
 
+    // Activa o desactiva a un cliente.
     async function cambiarEstado(c: Cliente) {
         const accion = c.activo ? 'desactivar' : 'activar';
         if (!window.confirm(`¿Seguro que quieres ${accion} a ${c.nombres} ${c.apellidos}?`)) return;

@@ -23,6 +23,7 @@ const VALORES_INICIALES: FormularioCliente = {
     referenciaDireccion: '',
 };
 
+// Campo del formulario con sus errores.
 function Campo({
     etiqueta,
     valor,
@@ -51,6 +52,7 @@ function Campo({
     );
 }
 
+// Formulario para registrar un cliente.
 export default function NuevoClientePage() {
     const [datos, setDatos] = useState<FormularioCliente>(VALORES_INICIALES);
     const [errores, setErrores] = useState<Record<string, string[]>>({});
@@ -62,6 +64,7 @@ export default function NuevoClientePage() {
         setDatos((anterior) => ({ ...anterior, [campo]: valor }));
     }
 
+    // Errores que mandó el backend para un campo.
     function erroresDe(campo: string): string[] {
         const clave = Object.keys(errores).find(
             (k) => k.toLowerCase() === campo.toLowerCase()
@@ -69,6 +72,7 @@ export default function NuevoClientePage() {
         return clave ? errores[clave] : [];
     }
 
+    // Envía el formulario.
     async function manejarEnvio(evento: React.FormEvent) {
         evento.preventDefault();
 

@@ -1,11 +1,13 @@
 ﻿namespace Application.Dtos;
 
+// Cajero que puede usar la caja.
 public class CajeroAsignadoDto
 {
     public int Id { get; set; }
     public string Username { get; set; } = string.Empty;
 }
 
+// Caja con sus cajeros.
 public class CajaDto
 {
     public int Id { get; set; }

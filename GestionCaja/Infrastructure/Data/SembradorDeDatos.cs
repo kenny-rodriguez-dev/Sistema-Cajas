@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Infrastructure.Data;
 
+// Crea los datos de prueba para no empezar con la base vacía.
 public static class SembradorDeDatos
 {
     // Usuarios de prueba. Son tres cajeros, para probar que una caja solo acepta dos.
@@ -38,6 +39,7 @@ public static class SembradorDeDatos
             await CrearEjemplosAsync(contexto);
     }
 
+    // Crea los usuarios de prueba, o los deja como al inicio si alguien los cambió.
     private static async Task CrearORestaurarUsuariosAsync(AppDbContext contexto)
     {
         foreach (var (username, clave, correo, rolId, aprobado) in UsuariosDePrueba)

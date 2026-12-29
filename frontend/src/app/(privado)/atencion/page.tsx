@@ -28,6 +28,7 @@ type Servicio = {
 
 type FormaPago = { id: number; descripcion: string };
 
+// Texto y color de cada estado del contrato.
 const ESTADOS: Record<string, { texto: string; clase: string }> = {
     VIG: { texto: 'Vigente', clase: 'bg-green-100 text-green-800' },
     REN: { texto: 'Renovado', clase: 'bg-blue-100 text-blue-800' },
@@ -40,10 +41,12 @@ function mesActual(): string {
     return new Date().toISOString().slice(0, 7);
 }
 
+// Muestra la fecha como día/mes/año.
 function fecha(iso: string): string {
     return new Date(iso).toLocaleDateString('es-EC');
 }
 
+// Pantalla del cajero: contratar, cobrar, cambiar de plan y cancelar.
 export default function AtencionPage() {
     // Catálogos
     const [servicios, setServicios] = useState<Servicio[]>([]);
@@ -95,11 +98,13 @@ export default function AtencionPage() {
     const periodosPagados = new Set(pagos.map((p) => p.periodo));
     const periodoYaPagado = periodosPagados.has(periodo);
 
+    // Quita los mensajes anteriores.
     function limpiar() {
         setMensaje(null);
         setError(null);
     }
 
+    // Trae los contratos y los pagos del cliente.
     async function cargarCliente(id: number) {
         const [rC, rP] = await Promise.all([
             apiFetch(`/api/contratos/cliente/${id}`),
@@ -109,6 +114,7 @@ export default function AtencionPage() {
         if (rP.ok) setPagos(await rP.json());
     }
 
+    // Busca al cliente por su identificación.
     async function buscar() {
         limpiar();
         setCliente(null);

@@ -5,6 +5,7 @@ using Infrastructure.Data;
 
 namespace Infrastructure.Repositories;
 
+// Consultas de las cajas.
 public class RepositorioCajas : IRepositorioCajas
 {
     private readonly AppDbContext _contexto;

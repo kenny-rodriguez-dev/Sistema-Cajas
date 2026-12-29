@@ -6,6 +6,7 @@ using Infrastructure.Data;
 
 namespace Infrastructure.Repositories;
 
+// Consultas de la bienvenida y del dashboard.
 public class RepositorioDashboard : IRepositorioDashboard
 {
     private readonly AppDbContext _contexto;

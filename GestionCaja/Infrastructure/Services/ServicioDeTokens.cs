@@ -8,6 +8,7 @@ using Domain.Entities;
 
 namespace Infrastructure.Services;
 
+// Crea el token JWT que usa el usuario para entrar.
 public class ServicioDeTokens : IGeneradorDeTokens
 {
     private readonly IConfiguration _configuracion;

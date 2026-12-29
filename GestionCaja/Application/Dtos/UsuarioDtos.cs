@@ -2,6 +2,7 @@
 
 namespace Application.Dtos;
 
+// Datos para crear un usuario.
 public class CrearUsuarioDto
 {
     // De 8 a 20 caracteres, con letras y al menos un número, sin símbolos.

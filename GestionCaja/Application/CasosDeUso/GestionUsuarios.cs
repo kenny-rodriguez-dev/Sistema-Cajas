@@ -6,6 +6,7 @@ using Domain.Errores;
 
 namespace Application.CasosDeUso;
 
+// Crear, aprobar, editar, desactivar e importar usuarios.
 public class GestionUsuarios : IGestionUsuarios
 {
     private readonly IRepositorioUsuarios _usuarios;
@@ -28,6 +29,7 @@ public class GestionUsuarios : IGestionUsuarios
         _reloj = reloj;
     }
 
+    // Todos los usuarios, con las sesiones que tienen abiertas.
     public async Task<List<UsuarioListaDto>> ListarAsync()
     {
         var ahora = _reloj.Ahora();
@@ -53,6 +55,7 @@ public class GestionUsuarios : IGestionUsuarios
         }).ToList();
     }
 
+    // Crea un gestor o un cajero.
     public async Task<UsuarioCreadoDto> CrearAsync(CrearUsuarioDto dto, int autorId, bool autorEsAdministrador)
     {
         if (await _usuarios.ExisteUsernameAsync(dto.Username))
@@ -71,6 +74,7 @@ public class GestionUsuarios : IGestionUsuarios
             : $"Usuario '{usuario.Username}' creado. Debe ser aprobado por un administrador antes de poder entrar.");
     }
 
+    // El administrador aprueba a un usuario para que pueda entrar.
     public async Task<string> AprobarAsync(int id, int administradorId)
     {
         var usuario = await ObtenerAsync(id);
@@ -84,6 +88,7 @@ public class GestionUsuarios : IGestionUsuarios
         return $"Usuario '{usuario.Username}' aprobado";
     }
 
+    // Edita el correo, el rol y si está activo.
     public async Task<string> ActualizarAsync(int id, ActualizarUsuarioDto dto)
     {
         var usuario = await ObtenerAsync(id);
@@ -116,6 +121,7 @@ public class GestionUsuarios : IGestionUsuarios
             : "Usuario actualizado";
     }
 
+    // Activa o desactiva a un usuario.
     public async Task<string> CambiarEstadoAsync(int id, int administradorId)
     {
         var usuario = await ObtenerAsync(id);
@@ -142,6 +148,7 @@ public class GestionUsuarios : IGestionUsuarios
             : $"Usuario '{usuario.Username}' {estado}";
     }
 
+    // Quita el bloqueo por intentos fallidos.
     public async Task<string> DesbloquearAsync(int id)
     {
         var usuario = await ObtenerAsync(id);
@@ -210,16 +217,19 @@ public class GestionUsuarios : IGestionUsuarios
         return Importacion.Exitosa(filas.Count, $"{filas.Count} usuario(s) importado(s) correctamente");
     }
 
+    // Busca al usuario y lanza un error si no existe.
     private async Task<Usuario> ObtenerAsync(int id) =>
         await _usuarios.ObtenerConRolAsync(id)
             ?? throw ReglaDeNegocioException.NoEncontrado("El usuario no existe");
 
+    // Revisa que el rol exista.
     private async Task ExigirRolAsync(int rolId)
     {
         if (!await _usuarios.ExisteRolAsync(rolId))
             throw ReglaDeNegocioException.NoEncontrado("El rol no existe");
     }
 
+    // Convierte los datos del formulario en un usuario.
     private Usuario Nuevo(CrearUsuarioDto dto, int autorId) => new()
     {
         Username = dto.Username,

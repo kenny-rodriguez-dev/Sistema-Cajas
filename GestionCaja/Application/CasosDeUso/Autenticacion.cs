@@ -6,6 +6,7 @@ using Domain.Errores;
 
 namespace Application.CasosDeUso;
 
+// Inicio de sesión, cierre de sesión y recuperación de contraseña.
 public class Autenticacion : IAutenticacion
 {
     private static readonly TimeSpan VidaDelEnlace = TimeSpan.FromMinutes(15);
@@ -39,6 +40,7 @@ public class Autenticacion : IAutenticacion
         _reloj = reloj;
     }
 
+    // Revisa el usuario y la contraseña, y entrega el token.
     public async Task<RespuestaLoginDto> IniciarSesionAsync(LoginDto dto)
     {
         var ahora = _reloj.Ahora();
@@ -102,6 +104,7 @@ public class Autenticacion : IAutenticacion
 
     public Task<bool> SesionActivaAsync(string jti) => _sesiones.EstaActivaAsync(jti, _reloj.Ahora());
 
+    // Envía el enlace para cambiar la contraseña.
     public async Task SolicitarRecuperacionAsync(string correo)
     {
         var usuario = await _recuperacion.BuscarPorCorreoAsync(correo);
@@ -124,6 +127,7 @@ public class Autenticacion : IAutenticacion
         await _notificador.EnviarEnlaceAsync(usuario, tokenPlano, expira);
     }
 
+    // Cambia la contraseña con el enlace que recibió el usuario.
     public async Task RestablecerPasswordAsync(RestablecerPasswordDto dto)
     {
         var ahora = _reloj.Ahora();

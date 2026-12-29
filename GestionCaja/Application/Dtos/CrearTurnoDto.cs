@@ -2,6 +2,7 @@
 
 namespace Application.Dtos;
 
+// Datos para crear un turno.
 public class CrearTurnoDto
 {
     [Required]

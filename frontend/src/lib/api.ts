@@ -1,5 +1,6 @@
 import { leerSesion, borrarSesion } from './sesion';
 
+// Hace las peticiones a la API y agrega el token.
 export async function apiFetch(
     ruta: string,
     opciones: RequestInit = {}

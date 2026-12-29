@@ -16,6 +16,7 @@ public class RegistrarPagoDto
     public string Periodo { get; set; } = string.Empty;
 }
 
+// Pago como lo ve la pantalla.
 public class PagoDto
 {
     public int Id { get; set; }

@@ -6,6 +6,7 @@ using Domain.Errores;
 
 namespace Application.CasosDeUso;
 
+// Registrar, buscar, editar e importar clientes.
 public class GestionClientes : IGestionClientes
 {
     private readonly IRepositorioClientes _clientes;
@@ -21,6 +22,7 @@ public class GestionClientes : IGestionClientes
     public async Task<List<ClienteDto>> ListarAsync(bool incluirInactivos) =>
         (await _clientes.ListarAsync(incluirInactivos)).Select(ADto).ToList();
 
+    // Busca por cédula o RUC.
     public async Task<ClienteDto> BuscarAsync(string? identificacion)
     {
         if (string.IsNullOrWhiteSpace(identificacion)
@@ -40,6 +42,7 @@ public class GestionClientes : IGestionClientes
     public async Task<ClienteDto> ObtenerAsync(int id) =>
         ADto(await _clientes.ObtenerPorIdAsync(id) ?? throw NoExiste());
 
+    // Registra un cliente, si su identificación no existe todavía.
     public async Task<int> CrearAsync(CrearClienteDto dto)
     {
         if (await _clientes.ExisteIdentificacionAsync(dto.Identificacion))
@@ -51,6 +54,7 @@ public class GestionClientes : IGestionClientes
         return cliente.Id;
     }
 
+    // Edita los datos de un cliente.
     public async Task ActualizarAsync(int id, ActualizarClienteDto dto)
     {
         var cliente = await _clientes.ObtenerParaEditarAsync(id) ?? throw NoExiste();
@@ -123,6 +127,7 @@ public class GestionClientes : IGestionClientes
     private static ReglaDeNegocioException NoExiste() =>
         ReglaDeNegocioException.NoEncontrado("Cliente no encontrado");
 
+    // Convierte los datos del formulario en un cliente.
     private static Cliente Nuevo(CrearClienteDto dto) => new()
     {
         Nombres = dto.Nombres,
@@ -134,6 +139,7 @@ public class GestionClientes : IGestionClientes
         ReferenciaDireccion = dto.ReferenciaDireccion
     };
 
+    // Datos del cliente que se envían a la pantalla.
     private static ClienteDto ADto(Cliente c) => new()
     {
         Id = c.Id,

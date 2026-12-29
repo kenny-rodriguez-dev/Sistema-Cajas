@@ -5,6 +5,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { ClientesService } from '../../../services/clientes.service';
 import { Cliente } from '../../../models/modelos';
 
+// Lista de clientes, con búsqueda y edición.
 @Component({
     selector: 'app-clientes-lista',
     imports: [ReactiveFormsModule, RouterLink],
@@ -71,6 +72,7 @@ export class ClientesLista {
         });
     }
 
+    // Muestra u oculta a los clientes inactivos.
     alternarInactivos(): void {
         this.incluirInactivos.update((v) => !v);
         this.cargar();
@@ -115,6 +117,7 @@ export class ClientesLista {
         this.editando.set(null);
     }
 
+    // Mensaje de error de un campo.
     mensajeDe(campo: string): string | null {
         const control = this.edicion.get(campo);
         if (!control || !control.touched || !control.errors) return null;
@@ -168,6 +171,7 @@ export class ClientesLista {
         });
     }
 
+    // Activa o desactiva a un cliente.
     cambiarEstado(c: Cliente): void {
         const accion = c.activo ? 'desactivar' : 'activar';
         if (!window.confirm(`¿Seguro que quieres ${accion} a ${c.nombres} ${c.apellidos}?`)) return;

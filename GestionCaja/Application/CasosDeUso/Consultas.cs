@@ -5,6 +5,7 @@ using Domain.Errores;
 
 namespace Application.CasosDeUso;
 
+// Datos de la pantalla de bienvenida y del dashboard.
 public class ConsultaDashboard : IConsultaDashboard
 {
     private readonly IRepositorioDashboard _dashboard;
@@ -63,6 +64,7 @@ public class ConsultaDashboard : IConsultaDashboard
     }
 }
 
+// Opciones del menú según el rol.
 public class ConsultaMenu : IConsultaMenu
 {
     private readonly IRepositorioMenu _menu;

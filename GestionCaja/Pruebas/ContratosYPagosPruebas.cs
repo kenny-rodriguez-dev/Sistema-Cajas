@@ -5,6 +5,7 @@ using Domain.Errores;
 
 namespace Pruebas;
 
+// Pruebas de los contratos y de los pagos.
 public class ContratosYPagosPruebas
 {
     private const int Cajero = 1;

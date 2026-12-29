@@ -20,6 +20,7 @@ type Usuario = {
     aprobado: boolean;
 };
 
+// Pantalla para decidir qué cajeros usan cada caja.
 export default function CajasPage() {
     const [cajas, setCajas] = useState<Caja[]>([]);
     const [cajeros, setCajeros] = useState<Usuario[]>([]);
@@ -32,6 +33,7 @@ export default function CajasPage() {
     const [cargando, setCargando] = useState(true);
     const [ocupado, setOcupado] = useState(false);
 
+    // Trae las cajas y los cajeros.
     const cargar = useCallback(async () => {
         try {
             const [rCajas, rUsuarios] = await Promise.all([
@@ -60,6 +62,7 @@ export default function CajasPage() {
 
     useEffect(() => { cargar(); }, [cargar]);
 
+    // Hace la petición, muestra el mensaje y recarga la lista.
     async function ejecutar(ruta: string, metodo: string, cuerpo?: object) {
         setOcupado(true);
         setError(null);

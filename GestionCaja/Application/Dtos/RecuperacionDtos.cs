@@ -2,6 +2,7 @@
 
 namespace Application.Dtos;
 
+// Correo de quien olvidó su contraseña.
 public class SolicitarRecuperacionDto
 {
     [Required(ErrorMessage = "El correo es obligatorio")]
@@ -9,6 +10,7 @@ public class SolicitarRecuperacionDto
     public string Correo { get; set; } = string.Empty;
 }
 
+// Token del enlace y contraseña nueva.
 public class RestablecerPasswordDto
 {
     [Required(ErrorMessage = "El token es obligatorio")]

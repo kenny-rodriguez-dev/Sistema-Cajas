@@ -1,5 +1,6 @@
 ﻿namespace Application.Dtos;
 
+// Cliente como lo ve la pantalla.
 public class ClienteDto
 {
     public int Id { get; set; }

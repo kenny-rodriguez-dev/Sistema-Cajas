@@ -4,6 +4,7 @@ import { Router, RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 import { AuthService } from '../../services/auth.service';
 
+// Pantalla para entrar.
 @Component({
     selector: 'app-login',
     standalone: true,
@@ -34,6 +35,7 @@ export class Login {
         password: ['', [Validators.required]],
     });
 
+    // Entra con una cuenta de prueba.
     entrarCon(cuenta: { username: string; password: string }): void {
         this.formulario.setValue({ username: cuenta.username, password: cuenta.password });
         this.entrar();

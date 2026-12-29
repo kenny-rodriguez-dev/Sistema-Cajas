@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { authGuard, rolGuard } from './guards/auth.guard';
 
+// Rutas de la aplicación.
 export const routes: Routes = [
     { path: '', redirectTo: 'bienvenida', pathMatch: 'full' },
 

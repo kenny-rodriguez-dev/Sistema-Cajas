@@ -1,5 +1,6 @@
 ﻿namespace Domain.Entities;
 
+// Token para cambiar la contraseña.
 public class TokenRecuperacion
 {
     public int Id { get; set; }

@@ -12,6 +12,7 @@ const CUENTAS = [
     { rol: 'Cajero', username: 'cajero0001', password: 'Cajero1234' },
 ];
 
+// Pantalla para entrar.
 export default function LoginPage() {
     const router = useRouter();
 

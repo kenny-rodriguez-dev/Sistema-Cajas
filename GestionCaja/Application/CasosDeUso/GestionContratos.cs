@@ -35,6 +35,7 @@ public class GestionContratos : IGestionContratos
     public async Task<List<ContratoDto>> HistorialDeClienteAsync(int clienteId) =>
         (await _contratos.ListarDeClienteAsync(clienteId)).Select(ADto).ToList();
 
+    // Crea el contrato de un cliente.
     public async Task<ContratoCreadoDto> ContratarAsync(CrearContratoDto dto, int cajeroId)
     {
         if (!await _contratos.ExisteClienteActivoAsync(dto.ClienteId))
@@ -68,6 +69,7 @@ public class GestionContratos : IGestionContratos
         return new ContratoCreadoDto(contrato.Id, "Contrato creado", contrato.FechaFin);
     }
 
+    // Cambia el plan del cliente.
     public async Task<CambioServicioDto> CambiarServicioAsync(int contratoId, int nuevoServicioId, int cajeroId)
     {
         var actual = await ObtenerContratoAsync(contratoId);
@@ -97,6 +99,7 @@ public class GestionContratos : IGestionContratos
             contratoNuevo.FechaFin);
     }
 
+    // Cambia la forma de pago del contrato.
     public async Task CambiarFormaPagoAsync(int contratoId, int nuevaFormaPagoId)
     {
         var contrato = await ObtenerContratoAsync(contratoId);
@@ -112,6 +115,7 @@ public class GestionContratos : IGestionContratos
         await _contratos.GuardarAsync();
     }
 
+    // Cancela el contrato y devuelve su fecha fin.
     public async Task<DateTime> CancelarAsync(int contratoId)
     {
         var contrato = await ObtenerContratoAsync(contratoId);
@@ -120,6 +124,7 @@ public class GestionContratos : IGestionContratos
         return contrato.FechaFin;
     }
 
+    // Estos tres buscan un dato y lanzan un error si no existe.
     private async Task<Contrato> ObtenerContratoAsync(int id) =>
         await _contratos.ObtenerConDetalleAsync(id)
             ?? throw ReglaDeNegocioException.NoEncontrado("El contrato no existe");
@@ -134,6 +139,7 @@ public class GestionContratos : IGestionContratos
             throw ReglaDeNegocioException.NoEncontrado("La forma de pago no existe");
     }
 
+    // Datos del contrato que se envían a la pantalla.
     private static ContratoDto ADto(Contrato c) => new()
     {
         Id = c.Id,

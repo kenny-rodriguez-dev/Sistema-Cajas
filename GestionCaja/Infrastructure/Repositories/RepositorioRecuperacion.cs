@@ -5,6 +5,7 @@ using Infrastructure.Data;
 
 namespace Infrastructure.Repositories;
 
+// Consultas de los tokens para cambiar la contraseña.
 public class RepositorioRecuperacion : IRepositorioRecuperacion
 {
     private readonly AppDbContext _contexto;

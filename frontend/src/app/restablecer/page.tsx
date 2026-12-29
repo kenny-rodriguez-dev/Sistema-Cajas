@@ -4,6 +4,7 @@ import { useState, useEffect, Suspense } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 
+// Formulario para poner la contraseña nueva.
 function Formulario() {
     const parametros = useSearchParams();
     const router = useRouter();

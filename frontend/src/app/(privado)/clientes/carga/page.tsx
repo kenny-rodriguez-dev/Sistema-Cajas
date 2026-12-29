@@ -16,6 +16,7 @@ type ResultadoCarga = {
     mensaje: string;
 };
 
+// Sube un archivo con varios clientes.
 export default function CargaMasivaPage() {
     const [archivo, setArchivo] = useState<File | null>(null);
     const [resultado, setResultado] = useState<ResultadoCarga | null>(null);
@@ -31,6 +32,7 @@ export default function CargaMasivaPage() {
         setMensajeError(null);
     }
 
+    // Envía el archivo.
     async function subir() {
         if (!archivo) {
             setMensajeError('Selecciona un archivo primero');

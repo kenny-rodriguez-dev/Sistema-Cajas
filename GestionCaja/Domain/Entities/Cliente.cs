@@ -1,5 +1,6 @@
 ﻿namespace Domain.Entities;
 
+// Cliente que contrata un servicio de internet.
 public class Cliente
 {
     public int Id { get; set; }

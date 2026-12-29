@@ -5,6 +5,7 @@ using Infrastructure.Data;
 
 namespace Infrastructure.Repositories;
 
+// Consultas de los pagos.
 public class RepositorioPagos : IRepositorioPagos
 {
     private readonly AppDbContext _contexto;

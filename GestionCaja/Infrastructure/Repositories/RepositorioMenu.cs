@@ -5,6 +5,7 @@ using Infrastructure.Data;
 
 namespace Infrastructure.Repositories;
 
+// Consulta del menú.
 public class RepositorioMenu : IRepositorioMenu
 {
     private readonly AppDbContext _contexto;

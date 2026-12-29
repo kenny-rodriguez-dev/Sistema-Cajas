@@ -5,6 +5,7 @@ import { CajaDetalle, MisCajasRespuesta, TipoAtencion, Turno } from '../models/m
 
 type Mensaje = { mensaje: string };
 
+// Peticiones de turnos y de cajas.
 @Injectable({ providedIn: 'root' })
 export class TurnosService {
     private http = inject(HttpClient);

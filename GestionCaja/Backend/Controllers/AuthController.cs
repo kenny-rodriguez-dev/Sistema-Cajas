@@ -6,6 +6,7 @@ using Application.Puertos.Entrada;
 
 namespace Backend.Controllers;
 
+// Entrar, salir y recuperar la contraseña.
 public class AuthController : ControladorBase
 {
     private readonly IAutenticacion _autenticacion;
@@ -26,6 +27,7 @@ public class AuthController : ControladorBase
         return Ok(new { mensaje = "Sesión cerrada" });
     }
 
+    // Datos del usuario que está conectado.
     [HttpGet("yo")]
     [Authorize]
     public IActionResult Yo()

@@ -7,6 +7,7 @@ namespace Application.CasosDeUso;
 // Pasos que se repiten al cargar clientes o usuarios desde un archivo.
 internal static class Importacion
 {
+    // Lee el archivo y avisa si no se puede abrir.
     public static List<(int fila, T dto)> LeerFilas<T>(Func<List<(int fila, T dto)>> leer)
     {
         List<(int fila, T dto)> filas;
@@ -33,6 +34,7 @@ internal static class Importacion
         return resultados.Select(r => r.ErrorMessage ?? "Dato inválido").ToList();
     }
 
+    // Respuesta cuando hay filas con errores.
     public static ResultadoCargaDto ConErrores(int leidas, List<ErrorFilaDto> errores) => new()
     {
         Exitoso = false,
@@ -42,6 +44,7 @@ internal static class Importacion
         Mensaje = $"Se encontraron errores en {errores.Count} fila(s). No se importó ningún registro."
     };
 
+    // Respuesta cuando todo se guardó.
     public static ResultadoCargaDto Exitosa(int cantidad, string mensaje) => new()
     {
         Exitoso = true,

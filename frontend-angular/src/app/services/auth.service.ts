@@ -5,6 +5,7 @@ import { environment } from '../../environments/environment';
 import { RespuestaLogin } from '../models/modelos';
 import { SesionService } from './sesion.service';
 
+// Peticiones para entrar, salir y recuperar la contraseña.
 @Injectable({ providedIn: 'root' })
 export class AuthService {
     private http = inject(HttpClient);

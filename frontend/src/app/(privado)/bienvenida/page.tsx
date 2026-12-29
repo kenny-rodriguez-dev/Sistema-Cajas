@@ -14,6 +14,7 @@ type Bienvenida = {
     usuariosPendientesAprobacion: number | null;
 };
 
+// Tarjeta con un número y su explicación.
 function Tarjeta({
     etiqueta,
     valor,
@@ -32,6 +33,7 @@ function Tarjeta({
     );
 }
 
+// Primera pantalla después de entrar.
 export default function BienvenidaPage() {
     const [datos, setDatos] = useState<Bienvenida | null>(null);
     const [error, setError] = useState<string | null>(null);

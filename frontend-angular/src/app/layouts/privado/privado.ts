@@ -5,6 +5,7 @@ import { SesionService } from '../../services/sesion.service';
 import { AuthService } from '../../services/auth.service';
 import { OpcionMenu } from '../../models/modelos';
 
+// Menú lateral y contenido de las pantallas privadas.
 @Component({
     selector: 'app-privado',
     imports: [RouterOutlet, RouterLink, RouterLinkActive],
@@ -34,6 +35,7 @@ export class Privado {
         });
     }
 
+    // Cierra la sesión.
     salir(): void {
         if (this.saliendo()) return;
         // Evita enviar dos veces el logout con un doble clic.

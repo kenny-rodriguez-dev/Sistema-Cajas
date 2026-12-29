@@ -5,6 +5,7 @@ using Application.Puertos.Entrada;
 
 namespace Backend.Controllers;
 
+// Turnos: crear, atender y cancelar.
 [Authorize]
 public class TurnosController : ControladorBase
 {

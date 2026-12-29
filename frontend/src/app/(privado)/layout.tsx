@@ -11,6 +11,7 @@ type OpcionMenu = {
     ruta: string;
 };
 
+// Menú lateral y contenido de las pantallas privadas.
 export default function LayoutPrivado({
     children,
 }: {

@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 
+// Pide el enlace para cambiar la contraseña.
 export default function RecuperarPage() {
     const [correo, setCorreo] = useState('');
     const [enviado, setEnviado] = useState(false);

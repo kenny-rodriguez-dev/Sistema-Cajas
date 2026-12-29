@@ -1,5 +1,6 @@
 ﻿namespace Domain.Entities;
 
+// Persona que usa el sistema: administrador, gestor o cajero.
 public class Usuario
 {
     public int Id { get; set; }
@@ -34,6 +35,7 @@ public class Usuario
     public bool EstaBloqueado(DateTime ahora) =>
         BloqueadoHasta.HasValue && BloqueadoHasta.Value > ahora;
 
+    // Suma un intento fallido y bloquea la cuenta si llega al límite.
     public void RegistrarIntentoFallido(DateTime ahora)
     {
         IntentosFallidos++;
@@ -53,6 +55,7 @@ public class Usuario
         BloqueadoHasta = null;
     }
 
+    // Quita el bloqueo antes de tiempo.
     public void Desbloquear()
     {
         IntentosFallidos = 0;

@@ -2,6 +2,7 @@ using Application.Dtos;
 
 namespace Application.Puertos.Entrada;
 
+// Lo que se puede hacer con los clientes.
 public interface IGestionClientes
 {
     Task<List<ClienteDto>> ListarAsync(bool incluirInactivos);

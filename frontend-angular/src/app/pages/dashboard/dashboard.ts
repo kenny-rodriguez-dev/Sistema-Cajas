@@ -17,10 +17,12 @@ function rangoValido(grupo: AbstractControl): ValidationErrors | null {
   return desde > hasta ? { rangoInvalido: true } : null;
 }
 
+// Fecha de hoy con formato AAAA-MM-DD.
 function hoy(): string {
   return new Date().toISOString().slice(0, 10);
 }
 
+// Números generales del sistema, para el administrador.
 @Component({
   selector: 'app-dashboard',
   imports: [ReactiveFormsModule],

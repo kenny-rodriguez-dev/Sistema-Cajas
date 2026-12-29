@@ -5,6 +5,7 @@ using Domain.Errores;
 
 namespace Pruebas;
 
+// Pruebas del inicio de sesión y de la recuperación de contraseña.
 public class AutenticacionPruebas
 {
     private readonly RelojDePrueba _reloj = new();

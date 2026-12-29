@@ -5,6 +5,7 @@ using Application.Puertos.Entrada;
 
 namespace Backend.Controllers;
 
+// Usuarios: crear, aprobar, editar, desactivar e importar.
 [Authorize(Roles = "Administrador,Gestor")]
 public class UsuariosController : ControladorBase
 {

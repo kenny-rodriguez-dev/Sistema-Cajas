@@ -2,6 +2,7 @@
 
 namespace Application.Puertos.Salida;
 
+// Guarda y busca los tokens para cambiar la contraseña.
 public interface IRepositorioRecuperacion
 {
     Task<Usuario?> BuscarPorCorreoAsync(string correo);

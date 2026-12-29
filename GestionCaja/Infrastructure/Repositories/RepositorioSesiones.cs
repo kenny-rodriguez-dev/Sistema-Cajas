@@ -5,6 +5,7 @@ using Infrastructure.Data;
 
 namespace Infrastructure.Repositories;
 
+// Consultas de las sesiones.
 public class RepositorioSesiones : IRepositorioSesiones
 {
     private readonly AppDbContext _contexto;

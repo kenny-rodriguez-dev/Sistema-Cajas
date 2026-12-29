@@ -6,12 +6,14 @@ using Domain.Errores;
 
 namespace Application.CasosDeUso;
 
+// Asignar cajeros, abrir y cerrar cajas.
 public class GestionCajas : IGestionCajas
 {
     private readonly IRepositorioCajas _cajas;
 
     public GestionCajas(IRepositorioCajas cajas) => _cajas = cajas;
 
+    // Todas las cajas con sus cajeros.
     public async Task<List<CajaDto>> ListarAsync()
     {
         var cajas = await _cajas.ListarConDetalleAsync();
@@ -28,6 +30,7 @@ public class GestionCajas : IGestionCajas
         }).ToList();
     }
 
+    // Da permiso a un cajero para usar una caja.
     public async Task<string> AsignarCajeroAsync(int cajaId, int cajeroId)
     {
         var caja = await _cajas.ObtenerAsync(cajaId)
@@ -51,6 +54,7 @@ public class GestionCajas : IGestionCajas
         return $"{usuario.Username} asignado a {caja.Nombre}";
     }
 
+    // Le quita el permiso.
     public async Task QuitarCajeroAsync(int cajaId, int cajeroId)
     {
         if (!await _cajas.EstaAsignadoAsync(cajaId, cajeroId))
@@ -67,6 +71,7 @@ public class GestionCajas : IGestionCajas
         await _cajas.QuitarAsignacionAsync(cajaId, cajeroId);
     }
 
+    // El cajero abre la caja para empezar a atender.
     public async Task AbrirAsync(int cajaId, int cajeroId)
     {
         if (!await _cajas.EstaAsignadoAsync(cajaId, cajeroId))
@@ -83,6 +88,7 @@ public class GestionCajas : IGestionCajas
             throw ReglaDeNegocioException.Conflicto("Otro cajero acaba de tomar esta caja");
     }
 
+    // Cierra la caja que tiene abierta.
     public async Task CerrarAsync(int cajeroId)
     {
         var sesion = await _cajas.ObtenerSesionAbiertaDeUsuarioAsync(cajeroId)
@@ -91,6 +97,7 @@ public class GestionCajas : IGestionCajas
         await _cajas.CerrarSesionAsync(sesion);
     }
 
+    // Las cajas que puede usar un cajero y cuál tiene abierta.
     public async Task<MisCajasDto> ListarDeCajeroAsync(int cajeroId)
     {
         var cajas = await _cajas.ListarDeCajeroAsync(cajeroId);

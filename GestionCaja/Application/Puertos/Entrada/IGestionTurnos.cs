@@ -2,6 +2,7 @@ using Application.Dtos;
 
 namespace Application.Puertos.Entrada;
 
+// Lo que se puede hacer con los turnos.
 public interface IGestionTurnos
 {
     Task<TurnoCreadoDto> CrearAsync(CrearTurnoDto dto, int gestorId);

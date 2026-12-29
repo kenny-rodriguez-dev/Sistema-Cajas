@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 namespace Infrastructure.Data;
 
+// Conexión con la base de datos: tablas, relaciones y datos iniciales.
 public class AppDbContext : DbContext
 {
     public AppDbContext(DbContextOptions<AppDbContext> opciones) : base(opciones)

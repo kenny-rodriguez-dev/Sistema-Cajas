@@ -3,6 +3,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ClientesService } from '../../../services/clientes.service';
 
+// Formulario para registrar un cliente.
 @Component({
   selector: 'app-nuevo-cliente',
   imports: [ReactiveFormsModule],
@@ -47,6 +48,7 @@ export class NuevoCliente {
     telefono: 'Debe empezar con 09 y contener solo números',
   };
 
+  // Mensaje de error de un campo.
   mensajeDe(campo: string): string | null {
     const control = this.formulario.get(campo);
     // Solo muestra el error si el usuario ya pasó por el campo.
@@ -118,6 +120,7 @@ export class NuevoCliente {
     });
   }
 
+  // Muestra en cada campo el error que mandó el backend.
   private pegarErroresDelServidor(errores: Record<string, string[]>): void {
     for (const [clave, mensajes] of Object.entries(errores)) {
       // El backend manda los nombres con la primera letra en mayúscula.
